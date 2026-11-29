@@ -98,7 +98,9 @@ tmp=$(mktemp); curl -fSL --progress-bar "$base/kit-android-arm64" -o "$tmp"; chm
 say "Deploying kit core -> $CORE"
 mkdir -p "$CORE"
 curl -fsSL "$base/kit-core.tar.gz" | tar -xz -C "$CORE"
-cp "$PREFIX/bin/kit" "$CORE/kit"; chmod +x "$CORE/kit"   # kitd module symlinks here
+# kitd module symlinks $PREFIX/bin/kit -> <core>/kit; copy via temp+mv so a
+# running `kit serve` (which holds core/kit open) doesn't cause ETXTBSY.
+cp "$PREFIX/bin/kit" "$CORE/kit.new" && chmod +x "$CORE/kit.new" && mv -f "$CORE/kit.new" "$CORE/kit"
 
 # --- 4. daemon service ---
 say "Installing + starting the kit daemon (kitd on 127.0.0.1:8765)"
