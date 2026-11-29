@@ -1,16 +1,15 @@
 #!/bin/bash
-# Install Aider into the guest (idempotent). Ensures uv first.
+# Install Aider into the guest (ensures uv) and expose it on PATH.
 set -e
 G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
 $G bash -lc '
   export PATH="$HOME/.local/bin:$PATH"
-  command -v aider >/dev/null && { echo "aider present"; exit 0; }
-  if ! command -v uv >/dev/null; then
-    echo "installing uv ..."; curl -LsSf https://astral.sh/uv/install.sh | sh
+  if ! command -v aider >/dev/null; then
+    command -v uv >/dev/null || { echo "installing uv ..."; curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH="$HOME/.local/bin:$PATH"; }
+    echo "installing aider ..."; uv tool install aider-chat
     export PATH="$HOME/.local/bin:$PATH"
   fi
-  echo "installing aider ..."; uv tool install aider-chat
-  export PATH="$HOME/.local/bin:$PATH"
-  command -v aider >/dev/null || { echo "aider install failed"; exit 1; }
-  echo "aider installed: $(aider --version 2>/dev/null | head -1)"
+  t=$(command -v aider) || { echo "aider install failed"; exit 1; }
+  case "$t" in /usr/local/bin/*) ;; *) ln -sf "$t" /usr/local/bin/aider ;; esac
+  echo "aider ready: $(aider --version 2>/dev/null | head -1) ($t)"
 '

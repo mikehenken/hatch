@@ -363,7 +363,9 @@ fun ModulesScreen(s: AppState) {
             }
         }
     }
-    sel?.let { m ->
+    sel?.let { selMod ->
+        // Re-derive from the live list so install/remove/doctor state updates in place after refresh().
+        val m = (mods ?: emptyList()).find { it.id == selMod.id } ?: selMod
         var output by remember(m.id) { mutableStateOf<String?>(null) }
         KitSheet(m.name, "${m.id} ${m.version} · ${m.category} · ${m.side} · ${m.source}", { sel = null }) {
             Text(m.summary, color = K.text, fontSize = 14.sp)

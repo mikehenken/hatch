@@ -1,12 +1,14 @@
 #!/bin/bash
-# Install Cursor's terminal agent (cursor-agent -> `agent`) into the guest (idempotent).
+# Install Cursor's terminal agent (-> `agent`) into the guest and expose it on PATH.
 set -e
 G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
 $G bash -lc '
   export PATH="$HOME/.local/bin:$PATH"
-  command -v agent >/dev/null && { echo "agent present"; exit 0; }
-  echo "installing cursor-agent ..."; curl https://cursor.com/install -fsS | bash
-  export PATH="$HOME/.local/bin:$PATH"
-  command -v agent >/dev/null || { echo "cursor-agent install failed"; exit 1; }
-  echo "cursor-agent installed"
+  if ! command -v agent >/dev/null; then
+    echo "installing cursor-agent ..."; curl https://cursor.com/install -fsS | bash
+    export PATH="$HOME/.local/bin:$PATH"
+  fi
+  t=$(command -v agent) || { echo "cursor-agent install failed"; exit 1; }
+  case "$t" in /usr/local/bin/*) ;; *) ln -sf "$t" /usr/local/bin/agent ;; esac
+  echo "agent ready ($t)"
 '

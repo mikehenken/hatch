@@ -1,14 +1,14 @@
 #!/bin/bash
-# Install Google Gemini CLI into the guest (idempotent). Ensures Node first.
+# Install Google Gemini CLI into the guest (ensures Node) and expose it on PATH.
 set -e
 G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
 $G bash -lc '
-  command -v gemini >/dev/null && { echo "gemini present"; exit 0; }
-  if ! command -v npm >/dev/null; then
-    echo "installing node ..."; export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq && apt-get install -y -qq nodejs npm
+  export PATH="$HOME/.local/bin:$PATH"
+  if ! command -v gemini >/dev/null; then
+    command -v npm >/dev/null || { echo "installing node ..."; export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq nodejs npm; }
+    echo "installing gemini ..."; npm i -g @google/gemini-cli
   fi
-  echo "installing gemini ..."; npm i -g @google/gemini-cli
-  command -v gemini >/dev/null || { echo "gemini install failed"; exit 1; }
-  echo "gemini installed: $(gemini --version 2>/dev/null | head -1)"
+  t=$(command -v gemini) || { echo "gemini install failed"; exit 1; }
+  case "$t" in /usr/local/bin/*) ;; *) ln -sf "$t" /usr/local/bin/gemini ;; esac
+  echo "gemini ready: $(gemini --version 2>/dev/null | head -1) ($t)"
 '

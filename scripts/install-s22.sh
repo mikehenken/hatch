@@ -14,10 +14,20 @@
 set -euo pipefail
 
 UPDATE_TERMUX="${UPDATE_TERMUX:-1}"
+INSTALL_APP="${INSTALL_APP:-1}"
+DO_PAIR="${DO_PAIR:-1}"
+PAIR_WAIT="${PAIR_WAIT:-25}"   # seconds to wait after opening the APK, before pairing,
+                               # so you can tap Install/Update first (pairing foregrounds the app)
 for a in "$@"; do case "$a" in
   update-termux=0|--no-termux|--skip-termux) UPDATE_TERMUX=0 ;;
   update-termux=1) UPDATE_TERMUX=1 ;;
+  app=0|--no-app) INSTALL_APP=0 ;;
+  app=1) INSTALL_APP=1 ;;
+  pair=0|--no-pair) DO_PAIR=0 ;;
+  pair=1) DO_PAIR=1 ;;
+  pair-wait=*) PAIR_WAIT="${a#pair-wait=}" ;;
 esac; done
+case "$PAIR_WAIT" in ''|*[!0-9]*) PAIR_WAIT=25 ;; esac
 
 REPO="mikehenken/hatch"
 API="https://api.github.com/repos/$REPO/releases/latest"
@@ -127,25 +137,44 @@ kit start kitd   || err "kit start kitd reported an issue (continuing)"
 sleep 1; kit status 2>/dev/null | head -4 || true
 
 # --- 5. Hatch app ---
-apk="$HOME/hatch-${ver}.apk"
-say "Downloading Hatch app -> $apk"
-curl -fSL --progress-bar "$base/hatch-${ver}.apk" -o "$apk"
-if command -v termux-open >/dev/null; then
-  say "Opening the Android installer — tap Install (allow unknown sources if asked)."
-  termux-open "$apk"
+# Pairing (kit pair) brings the app to the foreground, which would dismiss
+# Android's "Install/Update?" prompt. So after opening the APK we wait
+# PAIR_WAIT seconds (configurable) for you to tap Install/Update, then pair.
+if [ "$INSTALL_APP" = 0 ]; then
+  say "Skipping the Hatch app (app=0). kit + core + daemon are updated."
 else
-  say "Install Termux:API for auto-open. Open this APK manually: $apk"
+  apk="$HOME/hatch-${ver}.apk"
+  say "Downloading Hatch app -> $apk"
+  curl -fSL --progress-bar "$base/hatch-${ver}.apk" -o "$apk"
+  if command -v termux-open >/dev/null; then
+    say "Opening the Android installer — tap Install/Update now (allow unknown sources if asked)."
+    termux-open "$apk"
+  else
+    say "Open this APK manually to install/update: $apk"
+  fi
+  if [ "$DO_PAIR" = 1 ]; then
+    if [ "$PAIR_WAIT" -gt 0 ]; then
+      say "Waiting ${PAIR_WAIT}s for the install to finish before pairing (set pair-wait=N, or pair=0 to skip)"
+      sleep "$PAIR_WAIT"
+    fi
+    say "Pairing the app with the daemon"
+    kit pair 2>/dev/null || say "Run 'kit pair' once the app is installed."
+  else
+    say "Skipping pair (pair=0). Run 'kit pair' after the app installs."
+  fi
 fi
-
-# --- 6. pair ---
-say "Pairing the app with the daemon"
-kit pair 2>/dev/null || say "Run 'kit pair' once the app is installed."
 
 cat <<EOF
 
 $(say "Done.")
   Guest        : kit install ubuntu-guest   (proot Ubuntu that agent modules run in)
-  Shell guest  : dev            (new Termux session, run: source ~/.bashrc first)
+  Shell guest  : dev            (new Termux session; run 'source ~/.bashrc' first)
   Daemon       : kit status  |  logs: \$PREFIX/var/log/sv/kitd/current
   Re-pair app  : kit pair
+
+  Flags (curl ... | bash -s -- FLAG, or env VAR):
+    update-termux=0   skip Termux pkg update/install + add-on apps
+    app=0             skip downloading/opening the Hatch APK
+    pair=0            don't auto-pair
+    pair-wait=N       seconds to wait after opening the APK before pairing (default 25)
 EOF

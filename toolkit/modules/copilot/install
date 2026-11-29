@@ -1,14 +1,14 @@
 #!/bin/bash
-# Install GitHub Copilot CLI into the guest (idempotent). Ensures Node first.
+# Install GitHub Copilot CLI into the guest (ensures Node) and expose it on PATH.
 set -e
 G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
 $G bash -lc '
-  command -v copilot >/dev/null && { echo "copilot present"; exit 0; }
-  if ! command -v npm >/dev/null; then
-    echo "installing node ..."; export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq && apt-get install -y -qq nodejs npm
+  export PATH="$HOME/.local/bin:$PATH"
+  if ! command -v copilot >/dev/null; then
+    command -v npm >/dev/null || { echo "installing node ..."; export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq nodejs npm; }
+    echo "installing copilot ..."; npm i -g @github/copilot
   fi
-  echo "installing copilot ..."; npm i -g @github/copilot
-  command -v copilot >/dev/null || { echo "copilot install failed"; exit 1; }
-  echo "copilot installed"
+  t=$(command -v copilot) || { echo "copilot install failed"; exit 1; }
+  case "$t" in /usr/local/bin/*) ;; *) ln -sf "$t" /usr/local/bin/copilot ;; esac
+  echo "copilot ready ($t)"
 '
