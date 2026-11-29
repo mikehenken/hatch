@@ -103,10 +103,10 @@ building on a normal x86-64 machine.
 ## Cutting a release
 
 ```bash
-# build all three artifacts, then:
-gh release create v0.7.2 \
-  hatch-0.7.2.apk kit-android-arm64 kit-linux-arm64 SHA256SUMS \
-  --title "Hatch 0.7.2" --notes "..."
+# build all artifacts, then:
+gh release create v0.7.3 \
+  hatch-0.7.3.apk kit-android-arm64 kit-linux-arm64 kit-core.tar.gz SHA256SUMS \
+  --title "Hatch 0.7.3" --notes "..."
 ```
 
 ## License

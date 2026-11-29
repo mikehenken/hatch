@@ -32,7 +32,7 @@ jobs:
       - name: Lint core modules
         env:
           KIT_CORE: ${{ github.workspace }}/toolkit
-        run: "$RUNNER_TEMP/kit" lint
+        run: $RUNNER_TEMP/kit lint
 
       - name: Facts-file end to end
         run: bash tools/e2e.sh
