@@ -1,2 +1,14 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v codex" >/dev/null && echo "codex present" || { echo "not installed: npm i -g @openai/codex"; exit 1; }
+# Install OpenAI Codex CLI into the guest (idempotent). Ensures Node first.
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  command -v codex >/dev/null && { echo "codex present"; exit 0; }
+  if ! command -v npm >/dev/null; then
+    echo "installing node ..."; export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq && apt-get install -y -qq nodejs npm
+  fi
+  echo "installing codex ..."; npm i -g @openai/codex
+  command -v codex >/dev/null || { echo "codex install failed"; exit 1; }
+  echo "codex installed: $(codex --version 2>/dev/null | head -1)"
+'

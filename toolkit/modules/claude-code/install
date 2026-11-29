@@ -1,2 +1,13 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v claude" >/dev/null && echo present || { echo "install: curl -fsSL https://claude.ai/install.sh | bash (guest)"; exit 1; }
+# Install Claude Code CLI into the guest (idempotent). Driven by the app's Install button.
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  export PATH="$HOME/.local/bin:$PATH"
+  if command -v claude >/dev/null; then echo "claude present: $(claude --version 2>/dev/null | head -1)"; exit 0; fi
+  echo "installing claude in the guest ..."
+  curl -fsSL https://claude.ai/install.sh | bash
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v claude >/dev/null || { echo "claude install failed"; exit 1; }
+  echo "claude installed: $(claude --version 2>/dev/null | head -1)"
+'

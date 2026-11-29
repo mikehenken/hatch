@@ -1,2 +1,14 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v copilot" >/dev/null && echo "copilot present" || { echo "not installed: npm i -g @github/copilot"; exit 1; }
+# Install GitHub Copilot CLI into the guest (idempotent). Ensures Node first.
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  command -v copilot >/dev/null && { echo "copilot present"; exit 0; }
+  if ! command -v npm >/dev/null; then
+    echo "installing node ..."; export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq && apt-get install -y -qq nodejs npm
+  fi
+  echo "installing copilot ..."; npm i -g @github/copilot
+  command -v copilot >/dev/null || { echo "copilot install failed"; exit 1; }
+  echo "copilot installed"
+'

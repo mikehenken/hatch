@@ -1,2 +1,12 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v agent" >/dev/null && echo "agent present" || { echo "not installed: curl https://cursor.com/install | bash"; exit 1; }
+# Install Cursor's terminal agent (cursor-agent -> `agent`) into the guest (idempotent).
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v agent >/dev/null && { echo "agent present"; exit 0; }
+  echo "installing cursor-agent ..."; curl https://cursor.com/install -fsS | bash
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v agent >/dev/null || { echo "cursor-agent install failed"; exit 1; }
+  echo "cursor-agent installed"
+'

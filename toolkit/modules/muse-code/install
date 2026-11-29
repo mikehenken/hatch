@@ -1,2 +1,12 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v muse" >/dev/null && echo "muse present" || { echo "not installed: curl -fsSL https://dev.meta.ai/install.sh | bash"; exit 1; }
+# Install Meta's Muse Code agent into the guest (idempotent).
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v muse >/dev/null && { echo "muse present"; exit 0; }
+  echo "installing muse ..."; curl -fsSL https://dev.meta.ai/install.sh | bash
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v muse >/dev/null || { echo "muse install failed"; exit 1; }
+  echo "muse installed"
+'

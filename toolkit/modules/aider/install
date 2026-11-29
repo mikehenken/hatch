@@ -1,2 +1,16 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v aider" >/dev/null && echo "aider present" || { echo "not installed: uv tool install aider-chat"; exit 1; }
+# Install Aider into the guest (idempotent). Ensures uv first.
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v aider >/dev/null && { echo "aider present"; exit 0; }
+  if ! command -v uv >/dev/null; then
+    echo "installing uv ..."; curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
+  fi
+  echo "installing aider ..."; uv tool install aider-chat
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v aider >/dev/null || { echo "aider install failed"; exit 1; }
+  echo "aider installed: $(aider --version 2>/dev/null | head -1)"
+'
