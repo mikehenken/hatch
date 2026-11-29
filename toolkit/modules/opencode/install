@@ -1,2 +1,14 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v opencode" >/dev/null && echo present || { echo "install via setup/fold-ubuntu-ai.sh"; exit 1; }
+# Install OpenCode into the guest (idempotent) and expose it on PATH.
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  export PATH="$HOME/.local/bin:$PATH"
+  if ! command -v opencode >/dev/null; then
+    echo "installing opencode ..."; curl -fsSL https://opencode.ai/install | bash
+    export PATH="$HOME/.local/bin:$PATH"
+  fi
+  t=$(command -v opencode) || { echo "opencode install failed"; exit 1; }
+  case "$t" in /usr/local/bin/*) ;; *) ln -sf "$t" /usr/local/bin/opencode ;; esac
+  echo "opencode ready: $(opencode --version 2>/dev/null | head -1) ($t)"
+'

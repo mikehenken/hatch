@@ -1,2 +1,13 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v code-server" >/dev/null && echo present || { echo "install via setup/fold-ubuntu-dev.sh"; exit 1; }
+# Install code-server (VS Code in the browser) into the guest (idempotent).
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  export PATH="$HOME/.local/bin:$PATH"
+  if ! command -v code-server >/dev/null; then
+    echo "installing code-server ..."; curl -fsSL https://code-server.dev/install.sh | sh
+  fi
+  t=$(command -v code-server) || { echo "code-server install failed"; exit 1; }
+  echo "code-server ready: $(code-server --version 2>/dev/null | head -1) ($t)"
+  echo "start it with: kit start code-server  (serves 127.0.0.1:8080, workspace ~/code)"
+'

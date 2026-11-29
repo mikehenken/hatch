@@ -1,6 +1,6 @@
 #!/bin/bash
 c=$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://127.0.0.1:4096/); case "$c" in 200|401) echo "already running"; exit 0;; esac
-                 tmux kill-session -t opencode 2>/dev/null
-                 tmux new -d -s opencode "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- /usr/local/bin/fold7-opencode serve 2>&1 | grep -v -i password > $HOME/.fold7-opencode.log"
-                 for i in $(seq 1 30); do c=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:4096/); case "$c" in 200|401) echo "started on 4096; sign in with the OpenCode widget"; exit 0;; esac; sleep 1; done
-                 echo "did not answer in 30 s: see ~/.fold7-opencode.log"; exit 1
+tmux kill-session -t opencode 2>/dev/null
+tmux new -d -s opencode "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'export PATH=\$HOME/.local/bin:\$PATH; cd /home/termux/code 2>/dev/null || cd /home/termux; exec opencode serve --hostname 127.0.0.1 --port 4096' > \$HOME/.opencode.log 2>&1"
+for i in $(seq 1 30); do c=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:4096/); case "$c" in 200|401) echo "started on 127.0.0.1:4096"; exit 0;; esac; sleep 1; done
+echo "did not answer in 30 s: see ~/.opencode.log"; exit 1
