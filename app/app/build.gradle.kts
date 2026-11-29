@@ -13,8 +13,8 @@ android {
         applicationId = "dev.kit.console"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "0.7.5"
+        versionCode = 18
+        versionName = "0.7.6"
     }
 
     // Release signing: scripts/release.sh passes the keystore path and password

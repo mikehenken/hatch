@@ -8,7 +8,16 @@
 #   6. pair          -> hands the app a token and opens it
 #
 # Usage:  curl -fsSL https://raw.githubusercontent.com/mikehenken/hatch/main/scripts/install-s22.sh | bash
+#   Skip the Termux package update/install + add-on apps (already have them):
+#     curl -fsSL .../install-s22.sh | UPDATE_TERMUX=0 bash
+#     curl -fsSL .../install-s22.sh | bash -s -- update-termux=0
 set -euo pipefail
+
+UPDATE_TERMUX="${UPDATE_TERMUX:-1}"
+for a in "$@"; do case "$a" in
+  update-termux=0|--no-termux|--skip-termux) UPDATE_TERMUX=0 ;;
+  update-termux=1) UPDATE_TERMUX=1 ;;
+esac; done
 
 REPO="mikehenken/hatch"
 API="https://api.github.com/repos/$REPO/releases/latest"
@@ -28,6 +37,9 @@ ver="${tag#v}"; base="https://github.com/$REPO/releases/download/$tag"
 say "Latest is $tag"
 
 # --- 1. Termux tools ---
+if [ "$UPDATE_TERMUX" = 0 ]; then
+  say "Skipping Termux package update/install and add-on apps (update-termux=0)"
+else
 say "Updating Termux package lists"
 pkg update -y || err "pkg update had issues (continuing)"
 say "Installing Termux packages (api, services, tmux, git, openssh, jq, rsync, proot-distro, termux-tools)"
@@ -56,6 +68,7 @@ cat <<'NOTE'
     (github.com/termux/termux-api | termux-widget | termux-boot), or reinstall
     Termux + all add-ons from one source. After installing, OPEN each add-on once.
 NOTE
+fi
 
 # bashrc shortcuts (idempotent, guarded by a marker)
 bashrc="$HOME/.bashrc"

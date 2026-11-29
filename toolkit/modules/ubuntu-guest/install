@@ -23,7 +23,10 @@ fi
 # 3. base tooling + the /home/termux bind target the other modules use
 proot-distro login ubuntu --shared-tmp --bind "$BIND" -- bash -lc '
   set -e
-  mkdir -p /home/termux
+  mkdir -p /home/termux "$HOME/.local/bin"
+  # make ~/.local/bin visible to every login shell so tools installed there
+  # (claude, cursor agent, aider, ...) are found by module doctor/open/start.
+  printf "%s\n" "export PATH=\"\$HOME/.local/bin:\$PATH\"" > /etc/profile.d/kit-path.sh
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -qq
   apt-get install -y -qq ca-certificates curl git >/dev/null
