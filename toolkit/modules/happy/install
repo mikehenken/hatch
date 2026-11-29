@@ -1,2 +1,14 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v happy" >/dev/null && echo present || { echo "install: npm install -g happy --allow-scripts=happy (1.3 GB)"; exit 1; }
+# Install Happy (Claude/Codex relay) into the guest (ensures Node). ~1.3 GB.
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  export PATH="$HOME/.local/bin:$PATH"
+  if ! command -v happy >/dev/null; then
+    command -v npm >/dev/null || { echo "installing node ..."; export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq nodejs npm; }
+    echo "installing happy (~1.3 GB, be patient) ..."; npm install -g happy --allow-scripts=happy
+  fi
+  t=$(command -v happy) || { echo "happy install failed"; exit 1; }
+  case "$t" in /usr/local/bin/*) ;; *) ln -sf "$t" /usr/local/bin/happy ;; esac
+  echo "happy ready ($t)"
+'

@@ -1,1 +1,3 @@
-echo "script at ~/media-tools/cf-image.sh; kit tracks it"
+#!/bin/bash
+echo "Cloud image gen uses ~/media-tools/cf-image.sh from the fold7 AI-media setup; not standalone."
+exit 1

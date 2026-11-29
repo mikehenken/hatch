@@ -1,3 +1,4 @@
 #!/bin/bash
-. "$(dirname "$0")/common.sh"
-$G bash -lc "command -v cloudflared >/dev/null && $CF python3 $GDIR/cf_setup.py up" 2>&1 | tail -6
+echo "Remote MCP over Cloudflare needs the fold7-kit secrets vault + cloudflared tunnel setup."
+echo "not available on a standalone phone."
+exit 1

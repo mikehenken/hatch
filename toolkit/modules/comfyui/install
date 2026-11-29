@@ -1,1 +1,3 @@
-echo "installed under ~/ComfyUI (runbooks/ai-media.md); kit tracks and controls it"
+#!/bin/bash
+echo "ComfyUI is set up under ~/ComfyUI by the fold7 AI-media setup; not a standalone install."
+exit 1

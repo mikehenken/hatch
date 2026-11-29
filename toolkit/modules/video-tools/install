@@ -1,1 +1,3 @@
-echo "vid lives at /usr/local/bin/vid in the guest (runbooks/ai-media.md); kit tracks it"
+#!/bin/bash
+echo "video-tools (vid + ffmpeg) is set up by the fold7 AI-media setup; install ffmpeg + vid in the guest first."
+exit 1

@@ -1,1 +1,3 @@
-echo "built by ~/sd-vulkan (runbooks/ai-media.md); kit tracks and controls it"
+#!/bin/bash
+echo "GPU image gen (sd-vulkan) needs the fold7 AI-media GPU setup; device-specific, not standalone."
+exit 1

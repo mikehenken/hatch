@@ -1,2 +1,3 @@
 #!/bin/bash
-echo "sideloaded ~/npu-sd/sdxl-npu-v0.6.5.apk (runbooks/ai-media.md)"
+echo "NPU image gen needs the sideloaded SDXL-NPU app + fold7 AI-media setup; device-specific."
+exit 1

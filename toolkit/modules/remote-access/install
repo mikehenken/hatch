@@ -1,2 +1,5 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v fold7-remote && command -v fold7-desktop && command -v cloudflared" >/dev/null && echo present || { echo "set up by setup/fold-host-setup.sh + runbooks/windows-access.md"; exit 1; }
+echo "Windows RDP + SSH over Cloudflare Access needs the fold7-kit host tools"
+echo "(fold7-remote, fold7-desktop, cloudflared) and your own Cloudflare/Windows setup."
+echo "not available on a standalone phone."
+exit 1

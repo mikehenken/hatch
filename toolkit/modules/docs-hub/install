@@ -1,2 +1,4 @@
 #!/bin/bash
-test -d ~/fold7/.git && echo "hub at ~/fold7" || { echo "hub missing"; exit 1; }
+test -d ~/fold7/.git && { echo "hub at ~/fold7"; exit 0; }
+echo "The docs hub is the private fold7 repo (~/fold7); not available on a standalone phone."
+exit 1

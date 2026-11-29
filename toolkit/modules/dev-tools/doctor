@@ -1,2 +1,2 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'for c in nvim git gh node python3 go rustc java; do command -v $c >/dev/null || m="$m $c"; done; [ -z "$m" ] && echo "nvim git gh node python3 go rustc java present" || { echo "missing:$m"; exit 1; }'
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'for c in nvim git node python3 go; do command -v $c >/dev/null || m="$m $c"; done; [ -z "$m" ] && echo "core toolchain present: nvim git node python3 go" || { echo "missing:$m (kit install dev-tools)"; exit 1; }'

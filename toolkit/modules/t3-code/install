@@ -1,2 +1,4 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash /home/termux/fold7/setup/fold-ubuntu-t3.sh
+echo "t3-code is provisioned by the fold7 setup script (~/fold7/setup/fold-ubuntu-t3.sh),"
+echo "which is part of fold7-kit; not available on a standalone phone."
+exit 1

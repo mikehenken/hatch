@@ -1,2 +1,15 @@
 #!/bin/bash
-echo "set up by setup/fold-ubuntu-apt.sh, -bins.sh and -dev.sh"
+# Install the core guest dev toolchain via apt (idempotent).
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc '
+  set -e
+  export DEBIAN_FRONTEND=noninteractive
+  echo "installing dev toolchain (neovim git node python go build tools) ..."
+  apt-get update -qq
+  apt-get install -y -qq neovim git curl wget unzip build-essential \
+    python3 python3-pip python3-venv golang-go nodejs npm ca-certificates
+  echo "installed:"
+  for c in nvim git node python3 go; do printf "  %-8s %s\n" "$c" "$(command -v $c || echo MISSING)"; done
+  echo "(rust, gh, java not included — install on demand: rustup, apt install gh default-jdk)"
+'

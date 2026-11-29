@@ -1,1 +1,4 @@
-echo "Cursor is installed by ~/cursor-desktop/setup-guest.sh (see runbooks/cursor-desktop.md); kit only tracks it"
+#!/bin/bash
+echo "Cursor desktop (GUI) is set up by ~/cursor-desktop/setup-guest.sh and needs Termux:X11."
+echo "not wired for standalone install; see the cursor-desktop runbook."
+exit 1

@@ -1,2 +1,4 @@
 #!/bin/bash
-proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v agy" >/dev/null && echo "agy present" || { echo "not installed: official installer"; exit 1; }
+echo "Antigravity (agy) has no public standalone installer wired into kit yet."
+echo "install agy manually in the guest (dev), then: kit install antigravity"
+exit 1
