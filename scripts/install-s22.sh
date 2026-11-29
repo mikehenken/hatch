@@ -28,17 +28,33 @@ ver="${tag#v}"; base="https://github.com/$REPO/releases/download/$tag"
 say "Latest is $tag"
 
 # --- 1. Termux tools ---
-say "Installing Termux packages (api, services, tmux, git, openssh, jq, rsync, proot-distro)"
-pkg install -y termux-api termux-services tmux git openssh jq rsync proot-distro >/dev/null 2>&1 \
+say "Updating Termux package lists"
+pkg update -y || err "pkg update had issues (continuing)"
+say "Installing Termux packages (api, services, tmux, git, openssh, jq, rsync, proot-distro, termux-tools)"
+pkg install -y termux-api termux-services termux-tools tmux git openssh jq rsync proot-distro \
   || err "some packages failed to install (continuing)"
 
-# Termux add-on APPS cannot be installed with pkg — they are separate APKs.
+# Termux add-on APPS are separate APKs (not pkg): download the F-Droid builds and
+# open each so you can tap Install. F-Droid-signed — matches an F-Droid Termux.
+say "Installing Termux add-on apps (API, Widget, Boot) from F-Droid"
+for p in com.termux.api com.termux.widget com.termux.boot; do
+  code=$(curl -fsSL "https://f-droid.org/api/v1/packages/$p" 2>/dev/null \
+    | python3 -c "import sys,json;print(json.load(sys.stdin).get('suggestedVersionCode',''))" 2>/dev/null) || code=""
+  if [ -z "$code" ]; then err "could not resolve $p version (skipping)"; continue; fi
+  apk="$HOME/${p}.apk"
+  if curl -fSL --progress-bar "https://f-droid.org/repo/${p}_${code}.apk" -o "$apk"; then
+    say "  opening installer for $p"
+    command -v termux-open >/dev/null && termux-open "$apk" || echo "    open manually: $apk"
+    sleep 2
+  else
+    err "download failed for $p"
+  fi
+done
 cat <<'NOTE'
-    NOTE: install these Termux add-ons from the SAME source as Termux
-    (F-Droid or GitHub, never Play Store), then open each once:
-      • Termux:API      (device access used by this app)
-      • Termux:Widget   (home-screen shortcuts in ~/.shortcuts)
-      • Termux:Boot     (start the daemon at boot)
+    If an add-on install is REJECTED for a signature conflict, your Termux came
+    from GitHub, not F-Droid. Get the add-ons from the GitHub releases instead
+    (github.com/termux/termux-api | termux-widget | termux-boot), or reinstall
+    Termux + all add-ons from one source. After installing, OPEN each add-on once.
 NOTE
 
 # bashrc shortcuts (idempotent, guarded by a marker)
