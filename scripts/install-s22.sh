@@ -94,7 +94,12 @@ cat > "$HOME/.shortcuts/kit-status" <<EOF
 #!$PREFIX/bin/bash
 kit status; echo; read -n1 -p "enter to close"
 EOF
-chmod +x "$HOME/.shortcuts/dev" "$HOME/.shortcuts/kit-status"
+# Claude Code launcher (the app's "New Claude session" open action runs this)
+cat > "$HOME/.shortcuts/claude" <<EOF
+#!$PREFIX/bin/bash
+source ~/.bashrc; cd ~; claude
+EOF
+chmod +x "$HOME/.shortcuts/dev" "$HOME/.shortcuts/kit-status" "$HOME/.shortcuts/claude"
 
 # let the Hatch app revive the daemon via Termux RUN_COMMAND
 props="$HOME/.termux/termux.properties"
