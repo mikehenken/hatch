@@ -86,7 +86,11 @@ class Kitd(private val token: String, private val base: String = "http://127.0.0
                 val code = c.responseCode
                 val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: "{}"
                 val json = if (text.trimStart().startsWith("{")) JSONObject(text) else JSONObject().put("raw", text)
-                if (code >= 400) throw KitdError(json.optString("error", "HTTP $code"))
+                if (code >= 400) {
+                    val err = json.optString("error", "HTTP $code")
+                    val out = json.optString("output", "")
+                    throw KitdError(if (out.isNotBlank()) "$err\n\n$out" else err)
+                }
                 json
             } catch (e: KitdError) {
                 throw e

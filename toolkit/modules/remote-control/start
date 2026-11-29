@@ -1,3 +1,8 @@
 #!/bin/bash
 pgrep -f "[c]laude remote-control" >/dev/null && { echo "already running"; exit 0; }
-            tmux new -d -s rc "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc fold7-rc" && echo "started in tmux session rc"
+name="${KIT_RC_NAME:-$(getprop ro.product.model 2>/dev/null | tr ' ' '-' | tr -cd 'A-Za-z0-9-' | cut -c1-24)}"
+[ -n "$name" ] || name="kit"
+termux-wake-lock 2>/dev/null
+tmux new -d -s rc "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'cd /home/termux/code 2>/dev/null || cd /home/termux; export PATH=\$HOME/.local/bin:\$PATH; exec claude remote-control --name $name'" \
+  && echo "started in tmux session rc; open the Claude app > Code > $name" \
+  || { echo "failed to start (is claude installed + authed in the guest?)"; exit 1; }

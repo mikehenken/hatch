@@ -5,7 +5,7 @@ name = "Claude Remote Control"
 version = "1.0.0"
 category = "agent"
 side = "guest"
-summary = "Claude Code session named fold7 that you drive from the Claude app; started at boot in tmux rc"
+summary = "Claude Code session (named after this device) that you drive from the Claude app; started at boot in tmux rc"
 
 [provides]
 "agent.remote-control" = { version = 1, endpoint = "claude.ai/code session fold7" }

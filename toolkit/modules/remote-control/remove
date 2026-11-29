@@ -1,2 +1,4 @@
 #!/bin/bash
-echo "kit stops tracking Claude Remote Control; nothing is deleted"
+rm -f "$HOME/.termux/boot/20-kit-rc.sh"
+tmux kill-session -t rc 2>/dev/null; pkill -f "[c]laude remote-control" 2>/dev/null
+echo "removed boot autostart and stopped the session"

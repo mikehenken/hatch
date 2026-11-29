@@ -1,2 +1,24 @@
 #!/bin/bash
-grep -q fold7-rc ~/.termux/boot/00-fold7.sh && echo "starts at boot (~/.termux/boot/00-fold7.sh)" || echo "not in the boot script"
+# Set up Claude Remote Control: a Claude Code session you drive from the Claude
+# app, run as `claude remote-control` in a tmux session 'rc' inside the guest,
+# started now and at boot. Requires claude in the guest (install Claude Code first).
+set -e
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc 'export PATH=$HOME/.local/bin:$PATH; command -v claude >/dev/null' \
+  || { echo "claude not found in the guest — install the Claude Code module first"; exit 1; }
+
+name="${KIT_RC_NAME:-$(getprop ro.product.model 2>/dev/null | tr ' ' '-' | tr -cd 'A-Za-z0-9-' | cut -c1-24)}"
+[ -n "$name" ] || name="kit"
+
+# Termux:Boot autostart (needs the Termux:Boot app installed + opened once)
+boot="$HOME/.termux/boot/20-kit-rc.sh"
+mkdir -p "$HOME/.termux/boot"
+cat > "$boot" <<B
+#!/data/data/com.termux/files/usr/bin/sh
+termux-wake-lock 2>/dev/null
+tmux new -d -s rc "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'cd /home/termux/code 2>/dev/null || cd /home/termux; export PATH=\\\$HOME/.local/bin:\\\$PATH; exec claude remote-control --name $name'"
+B
+chmod +x "$boot"
+echo "installed (session name: $name); boot autostart at $boot"
+echo "start now: kit start remote-control"
+echo "first run needs guest auth: dev -> 'claude auth login' and run 'claude' once to accept trust"
