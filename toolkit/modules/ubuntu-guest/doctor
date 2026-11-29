@@ -1,0 +1,5 @@
+#!/data/data/com.termux/files/usr/bin/bash
+command -v proot-distro >/dev/null || { echo "proot-distro not installed"; exit 1; }
+v=$(proot-distro login ubuntu --shared-tmp -- bash -lc '. /etc/os-release 2>/dev/null; echo "$PRETTY_NAME"' 2>/dev/null) \
+  || { echo "ubuntu guest not responding: kit install ubuntu-guest"; exit 1; }
+echo "${v:-ubuntu} guest OK"

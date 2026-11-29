@@ -1,0 +1,10 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Non-destructive by default: the rootfs holds every guest tool (claude, codex,
+# aider, ...), so plain remove only stops tracking it. Use --purge to delete it.
+if [ "$1" = "--purge" ]; then
+  echo "purging ubuntu rootfs (deletes all guest tools) ..."
+  proot-distro remove ubuntu 2>/dev/null || true
+  echo "ubuntu guest removed"
+else
+  echo "untracked; rootfs kept. Run 'kit remove ubuntu-guest --purge' to delete it."
+fi

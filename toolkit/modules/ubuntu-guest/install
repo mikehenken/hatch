@@ -1,0 +1,32 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Set up the proot Ubuntu guest that guest-side modules run inside.
+# Idempotent: safe to re-run. The rootfs download is a few hundred MB, so
+# running this from the CLI (kit install ubuntu-guest) shows progress best.
+set -e
+
+BIND="/data/data/com.termux/files/home:/home/termux"
+
+# 1. proot-distro
+if ! command -v proot-distro >/dev/null; then
+  echo "installing proot-distro ..."
+  pkg install -y proot-distro
+fi
+
+# 2. ubuntu rootfs
+if proot-distro login ubuntu -- true 2>/dev/null; then
+  echo "ubuntu rootfs already installed"
+else
+  echo "installing ubuntu rootfs (downloading a few hundred MB) ..."
+  proot-distro install ubuntu
+fi
+
+# 3. base tooling + the /home/termux bind target the other modules use
+proot-distro login ubuntu --shared-tmp --bind "$BIND" -- bash -lc '
+  set -e
+  mkdir -p /home/termux
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -y -qq ca-certificates curl git >/dev/null
+  . /etc/os-release 2>/dev/null || true
+  echo "guest ready: ${PRETTY_NAME:-ubuntu}"
+'

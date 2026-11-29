@@ -1,0 +1,24 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "ubuntu-guest"
+name = "Ubuntu guest"
+version = "0.1.0"
+category = "runtime"
+side = "host"
+summary = "proot Ubuntu guest that the agent and dev modules run inside (claude-code, codex, aider, ...)"
+
+[provides]
+"guest.ubuntu" = { version = 1, endpoint = "proot:ubuntu" }
+
+[config]
+inherits = ["logging"]
+
+[risk]
+network = "internet"
+downloads = ["proot-distro ubuntu rootfs (~few hundred MB)"]
+privileges = []
+
+[[open]]
+label = "Shell into guest"
+kind = "termux"
+target = "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux"
