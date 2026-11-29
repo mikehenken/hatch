@@ -33,22 +33,36 @@ curl -fsSL https://raw.githubusercontent.com/mikehenken/hatch/main/scripts/insta
 Or do it by hand:
 
 ```bash
-pkg install -y android-tools   # for 'am' / apk open is via termux-open
 v=$(curl -fsSL https://api.github.com/repos/mikehenken/hatch/releases/latest | grep -oE '"tag_name": "[^"]+"' | cut -d'"' -f4)
 base="https://github.com/mikehenken/hatch/releases/download/$v"
 
-# kit CLI
-curl -fsSL "$base/kit-android-arm64" -o "$PREFIX/bin/kit"
-chmod +x "$PREFIX/bin/kit"
-kit --help
+# 1. kit CLI
+curl -fsSL "$base/kit-android-arm64" -o "$PREFIX/bin/kit"; chmod +x "$PREFIX/bin/kit"
 
-# Hatch app (opens the Android installer — tap Install)
+# 2. kit core (modules, defaults, schema) + a copy the kitd module links to
+mkdir -p ~/.local/share/kit/core
+curl -fsSL "$base/kit-core.tar.gz" | tar -xz -C ~/.local/share/kit/core
+cp "$PREFIX/bin/kit" ~/.local/share/kit/core/kit
+
+# 3. daemon service on 127.0.0.1:8765
+kit install kitd && kit start kitd && kit status
+
+# 4. Hatch app (opens the Android installer — tap Install)
 curl -fsSL "$base/hatch-${v#v}.apk" -o ~/hatch.apk
 termux-open ~/hatch.apk
+
+# 5. pair the app with the daemon (hands it a token, opens it)
+kit pair
 ```
 
 > The APK is **debug-signed**, so Android will ask you to allow installing
 > from this source. That's expected for a sideloaded build.
+
+**The daemon** (`kitd`) runs `kit serve` under runit (termux-services) and is
+what the Home screen's banner checks. If it says *"not reachable"*: `kit start kitd`
+(or `kit status` / logs at `$PREFIX/var/log/sv/kitd/current`). For the Hatch app
+to revive it automatically, Termux needs `allow-external-apps = true` in
+`~/.termux/termux.properties` (the installer sets this; restart Termux once).
 
 ## Build from source
 
