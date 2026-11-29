@@ -1,0 +1,87 @@
+# What each main setting means and which values it takes. The Kit app turns this into
+# pickers, switches and help text. Replaced on update, like defaults.toml.
+
+["logging.profile"]
+type = "choice"
+options = ["quiet", "normal", "debug"]
+option_help = { quiet = "errors only", normal = "errors and important events", debug = "everything, for troubleshooting" }
+help = "How much services write to their logs. Modules inherit this unless they set their own."
+
+["logging.retention_days"]
+type = "int"
+min = 1
+max = 365
+help = "Days to keep logs and the activity journal."
+
+["security.profile"]
+type = "choice"
+options = ["strict", "balanced", "open"]
+option_help = { strict = "agents read only; SSH key-only; nothing on the network", balanced = "agents may start and stop services; localhost only", open = "agents may install and change settings (not security)" }
+help = "A preset for the security settings below. You can still change each one."
+
+["security.bind"]
+type = "choice"
+options = ["127.0.0.1", "0.0.0.0"]
+option_help = { "127.0.0.1" = "this phone only (recommended)", "0.0.0.0" = "reachable from your Wi-Fi network" }
+help = "Which network address services listen on. Locked by default so modules cannot open themselves to the network."
+
+["security.remote_mcp"]
+type = "bool"
+help = "Kill switch for Remote MCP. When off, every cloud client is refused. When on, remote.security_level decides what they may do."
+
+["security.artex"]
+type = "bool"
+help = "Kill switch for on-phone ARTEX. Off stops the process. Agents cannot change security settings. Authorized targets only."
+
+["security.cursor_worker"]
+type = "bool"
+help = "This phone as a Cursor hosted agent (My Machines). On lets Cloud Agents run shell and file tools here. Off stops the worker. Agents cannot change security settings."
+
+["security.locked"]
+type = "list"
+help = "Settings that modules, drop-ins and agents may not override. Comma-separated keys, for example security.bind."
+
+["remote.security_level"]
+type = "choice"
+options = ["read", "ask", "allow", "run-everything"]
+option_help = { read = "kit reads only; no shell", ask = "kit + shell; Approve every non-read", allow = "kit + shell; no approvals (never security.*)", "run-everything" = "same as allow for now; Cursor-like label, no approvals" }
+help = "What a Remote MCP cloud client may do while security.remote_mcp is on. Local agents use agents.default_tier instead."
+
+["agents.default_tier"]
+type = "choice"
+options = ["read", "ask", "allow"]
+option_help = { read = "agents can only look", ask = "agents may also start/stop services, stop processes and run health checks", allow = "agents may also install modules and change settings (never security)" }
+help = "What local AI agents may do through Kit's tools (stdio MCP). Remote MCP uses remote.security_level."
+
+["resources.ram_budget_gb"]
+type = "number"
+min = 1
+max = 16
+help = "Memory Kit tries to stay under before warning. The device profile sets 70% of your RAM."
+
+["resources.autostart"]
+type = "bool"
+help = "Start heavy services (GPU server, ComfyUI, T3) automatically. Off keeps them stopped until you start them."
+
+["network.allow_lan"]
+type = "bool"
+help = "Allow modules to accept connections from your Wi-Fi network. Off keeps everything on this phone."
+
+["ui.theme"]
+type = "choice"
+options = ["dark", "light", "system"]
+help = "Kit app theme."
+
+["ui.onboarded"]
+type = "bool"
+help = "Hatch first-run setup is finished."
+
+["update.on_incompatible"]
+type = "choice"
+options = ["block", "disable"]
+option_help = { block = "stop the update and keep the current version", disable = "update anyway and turn off modules that no longer fit" }
+help = "What kit update does when one of your local modules does not fit the new version."
+
+["docs.path"]
+type = "path"
+help = "Folder of Markdown documents the Docs screen shows."

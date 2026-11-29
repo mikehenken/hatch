@@ -1,0 +1,26 @@
+["worker.name"]
+type = "string"
+help = "Name of this phone in the Cursor My Machines picker and in worker= requests."
+restart = true
+
+["worker.dirs"]
+type = "string"
+help = "Comma-separated guest paths whose git remotes this worker serves. Missing paths are skipped."
+restart = true
+
+["worker.idle_release_timeout"]
+type = "int"
+min = 0
+max = 86400
+help = "Seconds to stay connected after a run goes idle. 0 stays up until you stop it."
+restart = true
+
+["worker.management_addr"]
+type = "string"
+help = "Loopback address for /healthz. Keep it on 127.0.0.1."
+restart = true
+
+["worker.connect_workspace"]
+type = "bool"
+help = "Open this phone's agent files, terminal, and ports in Cursor desktop 3.25 or later. Restart the service after changing it."
+restart = true

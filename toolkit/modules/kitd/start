@@ -1,0 +1,2 @@
+export SVDIR=$PREFIX/var/service
+sv up kitd 2>/dev/null && sleep 1 && sv status kitd || { nohup kit serve >/dev/null 2>&1 & echo "started without supervisor"; }

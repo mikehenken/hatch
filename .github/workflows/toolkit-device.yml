@@ -1,0 +1,36 @@
+# This is the only job that runs on a real phone. One UI exists only here.
+# Register a GitHub Actions runner in Termux with label fold7 or large-fold.
+name: toolkit-device
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Self-hosted runner label
+        type: choice
+        options:
+          - fold7
+          - large-fold
+        default: fold7
+        required: true
+
+defaults:
+  run:
+    working-directory: toolkit
+
+jobs:
+  phone:
+    runs-on: [self-hosted, linux, arm64, "${{ inputs.device }}"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: toolkit/go.sum
+
+      - name: Build
+        run: go build -o kit .
+
+      - name: Live end to end
+        run: bash tools/e2e.sh --live

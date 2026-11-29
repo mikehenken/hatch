@@ -1,0 +1,2 @@
+#!/bin/bash
+tmux kill-session -t code 2>/dev/null; pkill -f "[c]ode-server"; echo stopped

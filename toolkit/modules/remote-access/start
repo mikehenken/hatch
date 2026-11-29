@@ -1,0 +1,11 @@
+#!/bin/bash
+case "${1:-rdp-forward}" in
+                 rdp-forward)
+                   (exec 3<>/dev/tcp/127.0.0.1/3389) 2>/dev/null && { echo "already forwarding"; exit 0; }
+                   tmux kill-session -t rdp 2>/dev/null
+                   tmux new -d -s rdp "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'fold7-remote rdp 3389' > $HOME/.fold7-rdp.log 2>&1"
+                   for i in $(seq 1 60); do (exec 3<>/dev/tcp/127.0.0.1/3389) 2>/dev/null && { echo "desktop on localhost:3389: open the Windows App"; exit 0; }; sleep 1; done
+                   echo "failed: $(tail -2 $HOME/.fold7-rdp.log)"; exit 1 ;;
+                 desktop-session) proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "fold7-desktop start" ;;
+                 *) echo "unknown service $1"; exit 1 ;;
+               esac

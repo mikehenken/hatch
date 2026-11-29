@@ -1,0 +1,33 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "artex"
+name = "ARTEX"
+version = "0.6.0"
+category = "security"
+side = "guest"
+summary = "On-phone ARTEX (v0.6.0) for authorized testing only. Loopback UI, empty scope blocks tasks, approvals stay in the ARTEX UI. Postgres runs in Termux. Cloud profile uses a vault LLM key."
+
+[provides]
+"agent.artex" = { version = 1, endpoint = "http://127.0.0.1:8787" }
+
+[consumes]
+"secrets.broker" = { version = 1 }
+
+[config]
+inherits = ["logging", "security"]
+
+[[services]]
+name = "artex"
+match = "modules/artex/scope-gate.py"
+port = 8787
+autostart = false
+
+[risk]
+network = "internet"
+downloads = ["https://github.com/BaaRai/ARTEX/releases/download/v0.6.0/artex-0.6.0-linux-arm64.zip"]
+privileges = ["offensive-security tooling inside the guest; tasks refused until artex.scope_hosts is set"]
+
+[[open]]
+label = "Open ARTEX"
+kind = "script"
+target = "ui"

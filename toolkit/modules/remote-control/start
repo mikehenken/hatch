@@ -1,0 +1,3 @@
+#!/bin/bash
+pgrep -f "[c]laude remote-control" >/dev/null && { echo "already running"; exit 0; }
+            tmux new -d -s rc "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc fold7-rc" && echo "started in tmux session rc"

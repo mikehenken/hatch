@@ -1,0 +1,6 @@
+#!/bin/bash
+code=$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://127.0.0.1:8771/healthz || true)
+case "$code" in
+  200) echo "worker healthy on 127.0.0.1:8771" ;;
+  *) echo "worker not answering on 127.0.0.1:8771 (HTTP ${code:-none}). kit start cursor-worker"; exit 1 ;;
+esac

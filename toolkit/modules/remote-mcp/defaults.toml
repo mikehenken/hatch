@@ -1,0 +1,11 @@
+# Defaults for Remote MCP (layer 1). Override in ~/.config/kit/features/remote-mcp.toml.
+# Cloudflare account id and API/tunnel tokens are secrets, not config.
+
+[remote]
+security_level = "ask"
+hostname = ""
+zone = ""
+tunnel_name = "kit-mcp"
+access_app_name = "kit remote MCP"
+service_token_name = "kit-remote"
+origin = "http://127.0.0.1:8766"

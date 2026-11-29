@@ -1,0 +1,6 @@
+[worker]
+name = "fold7"
+idle_release_timeout = 0
+management_addr = "127.0.0.1:8771"
+connect_workspace = true
+dirs = "/home/termux/fold7,/home/termux/code/kit,/home/termux/code/kit-app-spike,/home/termux/code/agentfold"

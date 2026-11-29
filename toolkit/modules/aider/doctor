@@ -1,0 +1,2 @@
+#!/bin/bash
+v=$(proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "timeout 20 aider --version 2>&1 | head -1") && [ -n "$v" ] && echo "$v" || { echo "aider not answering: uv tool install aider-chat"; exit 1; }

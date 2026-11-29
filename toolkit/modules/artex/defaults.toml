@@ -1,0 +1,10 @@
+[artex]
+bind = "127.0.0.1"
+port = 8787
+proxy_port = 8798
+autonomy = "ask"
+llm_default = "cloud"
+scope_hosts = []
+research_ua = ""
+rate_per_second = 1
+penetration_testing = true

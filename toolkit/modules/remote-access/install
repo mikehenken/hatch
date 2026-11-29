@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v fold7-remote && command -v fold7-desktop && command -v cloudflared" >/dev/null && echo present || { echo "set up by setup/fold-host-setup.sh + runbooks/windows-access.md"; exit 1; }

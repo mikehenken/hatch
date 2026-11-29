@@ -1,0 +1,2 @@
+curl -s -o /dev/null -m 3 http://127.0.0.1:8188/ && echo "answering on 8188" || echo "installed, not running"
+[ -n "$KIT_CAP_IMAGE_GEN_A1111" ] && echo "GPU nodes will use $KIT_CAP_IMAGE_GEN_A1111" || echo "no GPU server installed: GPU nodes unavailable"

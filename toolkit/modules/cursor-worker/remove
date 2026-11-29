@@ -1,0 +1,3 @@
+#!/bin/bash
+bash "$(dirname "$0")/stop" || true
+echo "removed cursor-worker (the agent CLI stays installed)"

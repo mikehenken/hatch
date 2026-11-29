@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+tmux kill-session -t cursor-worker 2>/dev/null || true
+# Match the worker only. A bare "agent" match would stop other Cursor sessions.
+pkill -f 'index.js worker' 2>/dev/null || true
+pkill -f 'modules/cursor-worker/supervise' 2>/dev/null || true
+echo "stopped Cursor hosted agent"

@@ -1,0 +1,19 @@
+#!/bin/bash
+# Stop ARTEX. `stop postgres` also stops the Termux database.
+set -euo pipefail
+if [ -z "${PREFIX:-}" ] && [ -d /data/data/com.termux/files/usr ]; then
+  export PREFIX=/data/data/com.termux/files/usr
+  export PATH="$PREFIX/bin:$PATH"
+fi
+tmux kill-session -t artex 2>/dev/null || true
+pkill -f 'artex -addr' 2>/dev/null || true
+pkill -f 'modules/artex/guest-run.sh' 2>/dev/null || true
+pkill -f 'modules/artex/scope-gate.py' 2>/dev/null || true
+if [ "${1:-}" = "postgres" ]; then
+  if [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/var/lib/postgresql" ]; then
+    pg_ctl -D "$PREFIX/var/lib/postgresql" stop >/dev/null 2>&1 || true
+  fi
+  echo "stopped ARTEX and Termux Postgres"
+  exit 0
+fi
+echo "stopped ARTEX (Postgres left running)"

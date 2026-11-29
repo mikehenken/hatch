@@ -1,0 +1,24 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "cloud-image"
+name = "Cloud image generation"
+version = "1.0.0"
+category = "inference-provider"
+side = "host"
+summary = "Flux-schnell on Cloudflare Workers AI, credentials from the vault"
+
+[requires]
+paths = ["/data/data/com.termux/files/home/media-tools/cf-image.sh"]
+
+[provides]
+"image-gen.cloud" = { version = 1, endpoint = "cloudflare:workers-ai/flux-1-schnell" }
+
+[consumes]
+"secrets.broker" = { version = 1 }
+"cloudflare.account" = { version = 1, optional = true }
+
+[config]
+inherits = ["logging"]
+
+[risk]
+network = "internet"

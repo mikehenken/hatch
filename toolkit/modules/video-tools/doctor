@@ -1,0 +1,1 @@
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'command -v vid >/dev/null && ffmpeg -version | head -1' || { echo "vid or ffmpeg missing in guest"; exit 1; }

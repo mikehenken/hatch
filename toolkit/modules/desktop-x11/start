@@ -1,0 +1,3 @@
+pgrep -f "[c]om.termux.x11" >/dev/null && { echo "already running"; exit 0; }
+nohup termux-x11 :0 -ac >/dev/null 2>&1 &
+sleep 2; echo "started on :0"

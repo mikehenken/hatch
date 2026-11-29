@@ -1,0 +1,23 @@
+["t3.default_runtime_mode"]
+type = "choice"
+options = ["approval-required", "auto-accept-edits", "full-access"]
+option_help = { "approval-required" = "asks you before any change (recommended)", "auto-accept-edits" = "edits files without asking, asks before commands", "full-access" = "no questions; Claude refuses this when running as root" }
+help = "How much T3's agents may do without asking. Applied to T3's settings when the server starts."
+restart = true
+
+["t3.opencode_provider"]
+type = "bool"
+help = "Turn on T3's OpenCode provider and point it at the phone's OpenCode server (127.0.0.1:4096). The server password is copied from OpenCode into T3's secret store. Start OpenCode in Services before using it in T3."
+restart = true
+
+["t3.cursor_provider"]
+type = "bool"
+help = "Turn on T3's Cursor provider (providerInstances.cursor). Needs the guest agent / cursor-agent CLI signed in (agent login). No server URL or password."
+restart = true
+
+["service.port"]
+type = "int"
+min = 1024
+max = 65535
+help = "Port T3 listens on (loopback only)."
+restart = true

@@ -1,0 +1,17 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "video-tools"
+name = "Video tools"
+version = "1.0.0"
+category = "media"
+side = "guest"
+summary = "ffmpeg 8 and the vid command: trim, join, captions, speed, GIFs"
+
+[provides]
+"video.edit" = { version = 1, endpoint = "cli:vid" }
+
+[config]
+inherits = ["logging"]
+
+[risk]
+network = "none"

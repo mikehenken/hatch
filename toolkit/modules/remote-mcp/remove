@@ -1,0 +1,3 @@
+#!/bin/bash
+bash "$(dirname "$0")/stop" >/dev/null
+echo "stopped. The tunnel, DNS record, Access app and service token stay on Cloudflare; delete them in the dashboard if you want them gone."

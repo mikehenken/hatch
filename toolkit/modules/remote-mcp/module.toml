@@ -1,0 +1,50 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "remote-mcp"
+name = "Remote MCP"
+version = "1.1.0"
+category = "remote-access"
+side = "host"
+summary = "Streamable HTTP MCP for cloud agents behind Cloudflare Tunnel + Access. Requires a Cloudflare account (Tunnel + Zero Trust Access). Kill switch security.remote_mcp; remote.security_level = read|ask|allow|run-everything; kit_shell in the guest."
+
+[provides]
+"agent.remote-mcp" = { version = 1, endpoint = "config:remote.hostname/mcp" }
+
+[consumes]
+"secrets.broker" = { version = 1 }
+"cloudflare.account" = { version = 1, optional = true }
+
+[config]
+inherits = ["logging", "security", "remote"]
+
+[[services]]
+name = "mcp-remote"
+match = "kit mcp-remote"
+port = 8766
+autostart = false
+
+[[services]]
+name = "tunnel"
+match = "metrics 127.0.0.1:8767"
+autostart = false
+
+[risk]
+network = "internet"
+downloads = []
+privileges = ["kit tools and guest shell for a cloud agent; gated by remote.security_level"]
+
+[[open]]
+label = "Copy connector details (hidden)"
+kind = "script"
+target = "connector"
+
+[[open]]
+label = "Copy the setup message for Muse"
+kind = "script"
+target = "prompt"
+
+[[open]]
+label = "Open Muse"
+kind = "app"
+target = "com.facebook.aura"
+store = "com.facebook.aura"

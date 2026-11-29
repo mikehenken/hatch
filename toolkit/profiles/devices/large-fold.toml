@@ -1,0 +1,21 @@
+# A large inner-screen foldable that is not this Fold 7.
+# Hosted tests use it to refuse Adreno-only modules. Empty expect fields are not checked.
+id = "large-fold"
+name = "Large foldable"
+
+[expect]
+model = ""
+sdk = ""
+soc = ""
+gpu_vendor = ""
+ram_min = 6
+ram_max = 24
+
+[display]
+cover_width_dp = 400
+inner_short_dp = 720
+two_pane_dp = 600
+
+notes = [
+  "Wide inner screen, two panes at 600 dp. No Adreno 830 requirement.",
+]

@@ -1,0 +1,4 @@
+#!/bin/bash
+tmux kill-session -t t3 2>/dev/null; pkill -f "[t]3 serve"
+            for i in $(seq 1 15); do pgrep -f "[t]3 serve" >/dev/null || { echo "stopped"; exit 0; }; sleep 1; done
+            pkill -9 -f "[t]3 serve"; sleep 1; pgrep -f "[t]3 serve" >/dev/null && { echo "still running"; exit 1; } || echo "stopped (forced after 15 s)"

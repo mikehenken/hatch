@@ -1,0 +1,1 @@
+pkill -f "[m]ain.py --force-fp16" || pkill -f "[C]omfyUI.*main.py"; echo stopped

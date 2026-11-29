@@ -1,0 +1,2 @@
+#!/bin/bash
+command -v fold7 >/dev/null && echo "fold7 backup available; Backup widget in ~/.shortcuts" || { echo "fold7 not on PATH"; exit 1; }

@@ -1,0 +1,3 @@
+#!/bin/bash
+n=$(git -C ~/fold7 status --porcelain 2>/dev/null | wc -l); d=$(find ~/fold7 -name "*.md" -not -path "*/site/*" -not -path "*/.git/*" | wc -l)
+                 echo "$d documents · $n uncommitted changes"

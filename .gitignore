@@ -1,0 +1,23 @@
+# ---- Android app (app/) ----
+app/build/
+app/app/build/
+app/.gradle/
+app/.kotlin/
+app/.idea/
+app/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# ---- Go toolkit (toolkit/) ----
+# compiled binaries are shipped as release assets, not committed
+toolkit/kit
+toolkit/kit-linux
+toolkit/kit-android-arm64
+toolkit/kit-linux-arm64
+
+# ---- misc ----
+.DS_Store
+*.log
+_hatch-release/

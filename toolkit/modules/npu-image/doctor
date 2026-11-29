@@ -1,0 +1,4 @@
+#!/bin/bash
+bash ~/npu-sd/npu.sh check >/dev/null 2>&1 && r="runtime ready" || r="runtime check failed"
+                 n=$(find /sdcard/Download/sdxl_qnn -type f -size +10M 2>/dev/null | wc -l)
+                 [ "$n" -gt 0 ] && echo "$r · model present" || { echo "$r · model NOT downloaded: open SDXL-NPU, tap Download model (roadmap Q4)"; exit 1; }

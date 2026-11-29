@@ -1,0 +1,2 @@
+command -v termux-x11 >/dev/null || { echo "termux-x11 missing"; exit 1; }
+pgrep -f "[c]om.termux.x11" >/dev/null && echo "X server running on :0" || echo "installed, not running"

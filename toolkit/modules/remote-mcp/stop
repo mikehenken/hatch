@@ -1,0 +1,7 @@
+#!/bin/bash
+case "${1:-all}" in
+  mcp-remote) pkill -f "[k]it mcp-remote" ;;
+  tunnel) tmux kill-session -t kitmcp 2>/dev/null; pkill -f "[m]etrics 127.0.0.1:8767" ;;
+  *) tmux kill-session -t kitmcp 2>/dev/null; pkill -f "[m]etrics 127.0.0.1:8767"; pkill -f "[k]it mcp-remote" ;;
+esac
+echo stopped

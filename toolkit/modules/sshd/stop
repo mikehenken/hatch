@@ -1,0 +1,2 @@
+echo "stopping sshd: the guest's tx bridge and SSH sessions will drop"
+pkill -x sshd; echo stopped

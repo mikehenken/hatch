@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash /home/termux/fold7/setup/fold-ubuntu-t3.sh

@@ -1,0 +1,6 @@
+#!/bin/bash
+curl -fs -o /dev/null -m 3 http://127.0.0.1:8080/healthz && { echo "already running"; exit 0; }
+                 W=$(echo "$KIT_CONFIG_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("service.workspace","/home/termux/code"))')
+                 tmux has-session -t code 2>/dev/null || tmux new -d -s code "proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'code-server $W'"
+                 for i in $(seq 1 40); do curl -fs -o /dev/null http://127.0.0.1:8080/healthz && { echo "started: http://127.0.0.1:8080/?folder=$W"; exit 0; }; sleep 1; done
+                 echo "did not answer in 40 s"; exit 1

@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v aider" >/dev/null && echo "aider present" || { echo "not installed: uv tool install aider-chat"; exit 1; }

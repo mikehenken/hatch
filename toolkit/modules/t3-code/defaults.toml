@@ -1,0 +1,11 @@
+[service]
+port = 4787
+version = "0.1.9"   # pinned (spec D9); update deliberately
+
+[t3]
+# approval-required asks before writes (spec D10). full-access makes Claude refuse to run as root.
+default_runtime_mode = "approval-required"
+# Use the OpenCode server on this phone (kit module opencode) as the OpenCode provider in T3.
+opencode_provider = true
+# T3 0.1.9 defaults Cursor to disabled and hides the flag; mobile has no Providers screen.
+cursor_provider = true

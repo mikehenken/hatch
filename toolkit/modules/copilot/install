@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v copilot" >/dev/null && echo "copilot present" || { echo "not installed: npm i -g @github/copilot"; exit 1; }

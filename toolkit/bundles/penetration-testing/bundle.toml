@@ -1,0 +1,3 @@
+id = "penetration-testing"
+name = "Penetration testing"
+modules = ["secrets", "artex"]

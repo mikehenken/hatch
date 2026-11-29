@@ -1,0 +1,31 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "cloudflare"
+name = "Cloudflare"
+version = "0.1.0"
+category = "cloud"
+side = "host"
+summary = "Kit uses a Cloudflare account for Remote MCP, Workers AI, and Access tunnels."
+
+[provides]
+"cloudflare.account" = { version = 1, endpoint = "config:cloudflare" }
+
+[config]
+inherits = ["logging"]
+
+[[commands]]
+name = "doctor"
+kind = "lifecycle"
+script = "doctor"
+
+[[commands]]
+name = "status"
+kind = "kit"
+script = "doctor"
+summary = "Show whether account and zone are set"
+inherits = ["logging"]
+
+[risk]
+network = "internet"
+downloads = []
+privileges = []

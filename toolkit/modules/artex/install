@@ -1,0 +1,22 @@
+#!/bin/bash
+# Download the pinned ARTEX release and ensure Termux Postgres. Does not start the UI.
+set -euo pipefail
+. "$(dirname "$0")/common.sh"
+mod=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$ROOT"
+if [ ! -x "$DIR/artex" ]; then
+  echo "downloading ARTEX v0.6.0 linux/arm64"
+  curl -fsSL -m 180 -o "$ZIP" -L "$URL"
+  unzip -qo "$ZIP" -d "$ROOT"
+fi
+if ! $G bash -lc 'fold7-secrets has ARTEX_POSTGRES_PASSWORD' >/dev/null 2>&1; then
+  pw=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
+  printf '%s\n' "$pw" | $G bash -lc 'fold7-secrets set ARTEX_POSTGRES_PASSWORD >/dev/null'
+  unset pw
+  echo "stored ARTEX_POSTGRES_PASSWORD in the vault"
+fi
+bash "$mod/termux-postgres.sh"
+guest_mod="/home/termux${mod#$HOME}"
+$G bash -lc "fold7-secrets exec --redact ARTEX_POSTGRES_PASSWORD -- bash $(printf '%q' "$guest_mod/apply-password.sh")"
+echo "installed. UI stays stopped until: security.artex = true, then kit start artex"
+echo "tasks stay blocked until artex.scope_hosts lists an authorized host"

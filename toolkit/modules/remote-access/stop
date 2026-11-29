@@ -1,0 +1,6 @@
+#!/bin/bash
+case "${1:-}" in
+                 desktop-session) proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "fold7-desktop stop" ;;
+                 rdp-forward) tmux kill-session -t rdp 2>/dev/null; pkill -f "[c]loudflared access rdp"; echo stopped ;;
+                 *) tmux kill-session -t rdp 2>/dev/null; pkill -f "[c]loudflared access rdp"; proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "fold7-desktop stop" ;;
+               esac

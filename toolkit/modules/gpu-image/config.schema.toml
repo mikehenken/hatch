@@ -1,0 +1,17 @@
+["service.model"]
+type = "choice"
+options_from = "glob:/data/data/com.termux/files/home/ComfyUI/models/checkpoints/*.safetensors"
+help = "Checkpoint the GPU server loads. The list is the files in ~/ComfyUI/models/checkpoints."
+restart = true
+
+["service.taesd"]
+type = "bool"
+help = "Use the tiny autoencoder for decoding: about 7 s instead of 88 s, slightly softer detail."
+restart = true
+
+["service.port"]
+type = "int"
+min = 1024
+max = 65535
+help = "Port for the image web UI and API."
+restart = true

@@ -1,0 +1,2 @@
+#!/bin/bash
+timeout 40 proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "fold7-remote check" 2>&1 | tail -4

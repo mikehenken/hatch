@@ -1,0 +1,2 @@
+#!/bin/bash
+echo "kit stops tracking NPU image generation; nothing is deleted"

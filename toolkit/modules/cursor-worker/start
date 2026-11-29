@@ -1,0 +1,52 @@
+#!/bin/bash
+# Termux side. The worker process runs in the Ubuntu guest, where agent is signed in.
+set -euo pipefail
+mod=$(cd "$(dirname "$0")" && pwd)
+on=$(python3 -c 'import json,os
+c=json.loads(os.environ.get("KIT_CONFIG_JSON") or "{}")
+v=c.get("security.cursor_worker")
+print("yes" if v in (True, "true", "1") else "no")')
+if [ "$on" != "yes" ]; then
+  tmux kill-session -t cursor-worker 2>/dev/null || true
+  echo "refusing to start: security.cursor_worker is off (Hatch → Security)"
+  exit 1
+fi
+if curl -sf -m 2 -o /dev/null http://127.0.0.1:8771/healthz; then
+  echo "already running: http://127.0.0.1:8771/healthz"
+  exit 0
+fi
+read_cfg() {
+  python3 -c 'import json,os,sys
+c=json.loads(os.environ.get("KIT_CONFIG_JSON") or "{}")
+print(c.get(sys.argv[1], sys.argv[2]))' "$1" "$2"
+}
+name=$(read_cfg worker.name fold7)
+addr=$(read_cfg worker.management_addr 127.0.0.1:8771)
+idle=$(read_cfg worker.idle_release_timeout 0)
+live=$(read_cfg worker.connect_workspace true)
+dirs=$(read_cfg worker.dirs /home/termux/fold7)
+case "$addr" in
+  127.0.0.1:*|localhost:*) ;;
+  *) echo "refusing management address $addr (loopback only)"; exit 1 ;;
+esac
+guest="/home/termux${mod#$HOME}"
+proot=$(command -v proot-distro)
+dir_args=()
+IFS=',' read -ra parts <<< "$dirs"
+for d in "${parts[@]}"; do
+  d=${d#"${d%%[![:space:]]*}"}
+  d=${d%"${d##*[![:space:]]}"}
+  [ -n "$d" ] && dir_args+=("$(printf '%q' "$d")")
+done
+inner="bash $(printf '%q' "$guest/supervise") $(printf '%q' "$name") $(printf '%q' "$addr") $(printf '%q' "$idle") $(printf '%q' "$live") ${dir_args[*]}"
+tmux kill-session -t cursor-worker 2>/dev/null || true
+tmux new -d -s cursor-worker "$proot login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- $inner >> \$HOME/.fold7-cursor-worker.log 2>&1"
+for i in $(seq 1 40); do
+  if curl -sf -m 2 -o /dev/null http://127.0.0.1:8771/healthz; then
+    echo "Cursor hosted agent \"$name\" is up. Pick it under My Machines at cursor.com/agents"
+    exit 0
+  fi
+  sleep 1
+done
+echo "worker did not answer on $addr in 40s. See ~/.fold7-cursor-worker.log"
+exit 1

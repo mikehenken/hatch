@@ -1,0 +1,24 @@
+#!/bin/bash
+# Print missing key names only. Never print a token, a secret, or a setting value.
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "python3 is missing"
+  exit 1
+fi
+python3 - <<'PY'
+import json, os, sys
+raw = os.environ.get("KIT_CONFIG_JSON") or "{}"
+try:
+    cfg = json.loads(raw)
+except json.JSONDecodeError:
+    print("cloudflare config is unreadable")
+    sys.exit(1)
+missing = []
+for key in ("cloudflare.account_id", "cloudflare.zone"):
+    val = cfg.get(key)
+    if val is None or not str(val).strip():
+        missing.append(key)
+if missing:
+    print("missing " + " ".join(missing))
+    sys.exit(1)
+print("account and zone are set")
+PY

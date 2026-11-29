@@ -1,0 +1,14 @@
+#!/bin/bash
+[ "$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://127.0.0.1:4787/)" = 200 ] && { echo "already running"; exit 0; }
+            # Apply Kit's t3.default_runtime_mode to T3's own settings.json before the server reads it.
+            M=$(echo "$KIT_CONFIG_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("t3.default_runtime_mode","approval-required"))')
+            OC=$(echo "$KIT_CONFIG_JSON" | python3 -c 'import json,sys; print("on" if json.load(sys.stdin).get("t3.opencode_provider", True) else "off")')
+            CU=$(echo "$KIT_CONFIG_JSON" | python3 -c 'import json,sys; print("on" if json.load(sys.stdin).get("t3.cursor_provider", True) else "off")')
+            proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- python3 "$KIT_MODULE_DIR/t3_settings.py" "$M" "$OC" "$CU" "${KIT_CAP_AGENT_OPENCODE_SERVER:-http://127.0.0.1:4096}" >/dev/null || { echo "could not apply T3 settings"; exit 1; }
+            # Clean environment: if the server inherits CLAUDECODE / CLAUDE_CODE_* from a Claude session that
+            # started it, every Claude turn it spawns refuses to run ("provider could not start this turn").
+            # Cursor's @cursor/sdk needs CURSOR_API_KEY (crsr_…); CLI agent login is not enough. Inject from vault when set.
+            tmux kill-session -t t3 2>/dev/null
+            tmux new -d -s t3 "env -u CLAUDECODE -u CLAUDE_PID -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_ENTRYPOINT proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'for v in \$(compgen -e | grep -E \"^CLAUDE\"); do unset \$v; done; export T3CODE_SERVER_BROWSER_SANDBOX=0 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 T3CODE_OPENCODE_PROBE_TIMEOUT_MS=60000 T3CODE_CURSOR_PROBE_TIMEOUT_MS=120000; if command -v fold7-secrets >/dev/null && fold7-secrets exec CURSOR_API_KEY -- true >/dev/null 2>&1; then exec fold7-secrets exec CURSOR_API_KEY -- t3 serve --port 4787 --host 127.0.0.1; else exec t3 serve --port 4787 --host 127.0.0.1; fi'"
+            for i in $(seq 1 60); do [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:4787/)" = 200 ] && { echo "T3 ready on http://127.0.0.1:4787 (pair: t3 pair in the guest)"; exit 0; }; sleep 1; done
+            echo "no answer in 60 s: tmux attach -t t3"; exit 1

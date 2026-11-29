@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v agent" >/dev/null && echo "agent present" || { echo "not installed: curl https://cursor.com/install | bash"; exit 1; }

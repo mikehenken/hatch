@@ -1,0 +1,2 @@
+pgrep -x sshd >/dev/null && { echo "already running"; exit 0; }
+sshd && echo started

@@ -1,0 +1,2 @@
+#!/bin/bash
+echo "kit stops tracking Cursor agent CLI; nothing is deleted"

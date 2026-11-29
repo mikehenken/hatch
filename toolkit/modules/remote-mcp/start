@@ -1,0 +1,28 @@
+#!/bin/bash
+. "$(dirname "$0")/common.sh"
+host=$(remote_host)
+enabled || echo "note: security.remote_mcp is off, so the endpoint refuses every call (turn it on in Hatch > Security)"
+[ -n "$host" ] || echo "note: set remote.hostname and remote.zone in features/remote-mcp.toml (Cloudflare Tunnel + Access required)"
+start_mcp() {
+  pgrep -f "[k]it mcp-remote" >/dev/null && { echo "mcp-remote already running"; return; }
+  nohup kit mcp-remote 127.0.0.1:8766 >"$LOG/remote-mcp.log" 2>&1 &
+  sleep 1; pgrep -f "[k]it mcp-remote" >/dev/null && echo "mcp-remote on 127.0.0.1:8766" || { echo "mcp-remote failed: $(tail -1 "$LOG/remote-mcp.log")"; return 1; }
+}
+start_tunnel() {
+  pgrep -f "[m]etrics 127.0.0.1:8767" >/dev/null && { echo "tunnel already running"; return; }
+  [ -n "$host" ] || { echo "refusing to start the tunnel: remote.hostname unset"; return 1; }
+  # Never publish the hostname unless Cloudflare Access guards it.
+  $G bash -lc "$CF python3 $GDIR/cf_setup.py access" >/dev/null 2>&1 || { echo "refusing to start the tunnel: no Access app on $host yet (create the Access service token, store secrets, kit install remote-mcp)"; return 1; }
+  tmux kill-session -t kitmcp 2>/dev/null
+  tmux new -d -s kitmcp "$G bash -lc '$CF bash -c \"TUNNEL_TOKEN=\\\$(python3 $GDIR/cf_setup.py token) exec cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:8767 run\"' >$LOG/remote-tunnel.log 2>&1"
+  for i in $(seq 1 30); do
+    curl -s -m 2 http://127.0.0.1:8767/ready 2>/dev/null | grep -q '"readyConnections":[1-9]' && { echo "tunnel connected: https://$host/mcp"; return; }
+    sleep 1
+  done
+  echo "tunnel not ready: $(tail -2 $LOG/remote-tunnel.log)"; return 1
+}
+case "${1:-all}" in
+  mcp-remote) start_mcp ;;
+  tunnel) start_tunnel ;;
+  *) start_mcp && start_tunnel ;;
+esac

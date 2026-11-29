@@ -1,0 +1,29 @@
+["remote.security_level"]
+type = "choice"
+options = ["read", "ask", "allow", "run-everything"]
+option_help = { read = "kit reads only; no shell", ask = "kit + shell; Approve every non-read", allow = "kit + shell; no approvals", "run-everything" = "same as allow; Cursor-like label, no approvals" }
+help = "What Remote MCP clients may do while security.remote_mcp is on."
+
+["remote.hostname"]
+type = "text"
+help = "Public hostname for the tunnel (required). Example: kit-mcp.example.com"
+
+["remote.zone"]
+type = "text"
+help = "DNS zone that contains the hostname. Example: example.com"
+
+["remote.tunnel_name"]
+type = "text"
+help = "Cloudflare Tunnel name to create or reuse."
+
+["remote.access_app_name"]
+type = "text"
+help = "Cloudflare Access application name."
+
+["remote.service_token_name"]
+type = "text"
+help = "Cloudflare Access service token name the cloud client will use."
+
+["remote.origin"]
+type = "text"
+help = "Local origin the tunnel forwards to (usually http://127.0.0.1:8766)."

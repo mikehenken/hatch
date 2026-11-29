@@ -1,0 +1,48 @@
+["artex.bind"]
+type = "choice"
+options = ["127.0.0.1"]
+help = "UI and recording proxy address. v1 is loopback only. Other Android apps can still reach 127.0.0.1."
+
+["artex.port"]
+type = "int"
+min = 1024
+max = 65535
+help = "ARTEX UI port."
+restart = true
+
+["artex.proxy_port"]
+type = "int"
+min = 1024
+max = 65535
+help = "Recording proxy port, also loopback only."
+restart = true
+
+["artex.autonomy"]
+type = "choice"
+options = ["ask"]
+option_help = { ask = "worker actions wait in the ARTEX UI. Hatch Approve for those actions is not in v1." }
+help = "v1 only implements ask. allow and run-everything are withheld until Hatch can enforce them."
+
+["artex.llm_default"]
+type = "choice"
+options = ["cloud", "local"]
+option_help = { cloud = "vault key, in order: ANTHROPIC_API_KEY, OPENAI_API_KEY, then GEMINI_API_KEY through Google's OpenAI-compatible endpoint", local = "Ollama on 127.0.0.1:11434; not started for you" }
+help = "Which LLM profile to prefer. Cloud is the default. Local is first-class and does not autostart Ollama."
+
+["artex.scope_hosts"]
+type = "list"
+help = "Hosts or CIDRs this install may task. Empty means the UI can load and tasks must not run."
+
+["artex.research_ua"]
+type = "string"
+help = "User-Agent every ARTEX egress request sends. Program policies that name a UA (RingResearcher_<handle>, X-HackerOne-Research, and similar) need it set here. Empty keeps the kit default."
+
+["artex.rate_per_second"]
+type = "int"
+min = 1
+max = 5
+help = "Hard ceiling for egress requests per second. The penetration testing seed and the fetch tool both read it."
+
+["artex.penetration_testing"]
+type = "bool"
+help = "On start, seed the bounty settings (traffic capture, traffic binding, web search, LLM records) and install the fetch custom tool. Idempotent."

@@ -1,0 +1,3 @@
+#!/bin/bash
+# Hatch Open. Start the UI if it has died, then hand the browser the URL.
+exec bash "$(dirname "$0")/start"

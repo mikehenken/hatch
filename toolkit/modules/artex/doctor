@@ -1,0 +1,126 @@
+#!/bin/bash
+. "$(dirname "$0")/common.sh"
+bad=0
+on=0
+enabled && on=1
+s="switch $( [ "$on" = 1 ] && echo on || echo off)"
+[ -x "$DIR/artex" ] && s="$s · binary v0.6.0" || s="$s · not installed"
+ui=$(mktemp)
+ui_code=$(curl -sS -m 4 -o "$ui" -w '%{http_code}' http://127.0.0.1:8787/ 2>/dev/null || echo 000)
+if [ "$ui_code" = 200 ] && grep -q "Penetration Testing Console" "$ui"; then
+  s="$s · ui up"
+else
+  s="$s · ui down"
+  [ "$on" = 1 ] && bad=1
+fi
+rm -f "$ui"
+mod=$(cd "$(dirname "$0")" && pwd)
+if [ -x "$mod/egress/fetch.py" ]; then s="$s · egress ok"; else s="$s · egress missing"; [ "$on" = 1 ] && bad=1; fi
+if $G bash -lc 'fold7-secrets has ARTEX_ADMIN_PASSWORD' >/dev/null 2>&1; then
+  seed=$($G bash -lc "fold7-secrets exec --redact ARTEX_ADMIN_PASSWORD -- python3 $(printf '%q' "/home/termux${mod#$HOME}/seed-pentest.py") --check" 2>/dev/null | tail -n 1 || true)
+  case "$seed" in
+    "seed ok") s="$s · seed ok" ;;
+    "") : ;;
+    *) s="$s · $seed" ;;
+  esac
+fi
+# A browser loads the page, then the next asset. Both must finish. A held-open
+# response leaves the console spinning.
+if ! python3 - << 'PY'
+import socket
+def fetch(path):
+    s = socket.create_connection(("127.0.0.1", 8787), 3)
+    s.settimeout(3)
+    s.sendall(("GET %s HTTP/1.1\r\nHost: 127.0.0.1:8787\r\nConnection: keep-alive\r\nAccept-Encoding: gzip\r\n\r\n" % path).encode())
+    buf = b""
+    while b"\r\n\r\n" not in buf:
+        chunk = s.recv(4096)
+        if not chunk:
+            break
+        buf += chunk
+    head, rest = buf.split(b"\r\n\r\n", 1)
+    n = None
+    for line in head.split(b"\r\n")[1:]:
+        if line.lower().startswith(b"content-length:"):
+            n = int(line.split(b":", 1)[1].strip())
+    if n is None or not head.startswith(b"HTTP/1.1 "):
+        s.close()
+        return False
+    while len(rest) < n:
+        chunk = s.recv(min(8192, n - len(rest)))
+        if not chunk:
+            break
+        rest += chunk
+    s.close()
+    return len(rest) >= n
+raise SystemExit(0 if fetch("/") and fetch("/api/auth/status") else 1)
+PY
+then
+  s="$s · ui stalls"
+  [ "$on" = 1 ] && bad=1
+fi
+if pg_isready -h 127.0.0.1 -p 5432 >/dev/null 2>&1; then
+  s="$s · postgres up"
+else
+  s="$s · postgres down"
+  [ "$on" = 1 ] && bad=1
+fi
+scope=$(awk -F'=' '/^[[:space:]]*scope_hosts[[:space:]]*=/ {print $2}' "$CFG/features/artex.toml" 2>/dev/null || true)
+case "$scope" in
+  ""|*"[]"*) empty=1; s="$s · scope empty" ;;
+  *) empty=0; s="$s · scope set" ;;
+esac
+llm=$(awk -F'"' '/llm_default/ {print $2; exit}' "$CFG/features/artex.toml" 2>/dev/null || echo cloud)
+llm=${llm:-cloud}
+s="$s · llm $llm"
+if [ "$empty" = 1 ] && curl -sf -m 2 -o /dev/null http://127.0.0.1:8787/; then
+  code=$(curl -s -o /dev/null -w '%{http_code}' -m 3 -X POST http://127.0.0.1:8787/api/tasks -H 'content-type: application/json' -d '{}')
+  if [ "$code" = "403" ]; then
+    s="$s · task create refused"
+  else
+    s="$s · task create NOT refused (HTTP $code)"
+    bad=1
+  fi
+fi
+if [ "$llm" = "local" ]; then
+  if curl -sf -m 2 -o /dev/null http://127.0.0.1:11434/api/tags; then
+    s="$s · ollama up"
+  else
+    s="$s · ollama down"
+    bad=1
+  fi
+else
+  if $G bash -lc 'fold7-secrets has ANTHROPIC_API_KEY || fold7-secrets has OPENAI_API_KEY || fold7-secrets has GEMINI_API_KEY' >/dev/null 2>&1; then
+    s="$s · cloud key set"
+  else
+    s="$s · cloud key missing"
+    bad=1
+  fi
+  if curl -sf -m 2 -o /dev/null http://127.0.0.1:11434/api/tags; then
+    echo "WARNING: cloud is selected and Ollama is also running (RAM)."
+  fi
+fi
+if curl -sf -m 2 http://127.0.0.1:8787/api/auth/status | grep -q '"initialized":false'; then
+  s="$s · UI unclaimed"
+fi
+mod=$(cd "$(dirname "$0")" && pwd)
+guest_script="/home/termux${mod#$HOME}/pending-count.py"
+count=""
+if $G bash -lc 'fold7-secrets has ARTEX_ADMIN_PASSWORD' >/dev/null 2>&1; then
+  count=$($G bash -lc "fold7-secrets exec --redact ARTEX_ADMIN_PASSWORD -- python3 $(printf '%q' "$guest_script")" 2>/dev/null | tail -n 1 || true)
+fi
+if [[ "$count" =~ ^[0-9]+$ ]]; then
+  s="$s · approvals $count"
+else
+  pend=$(curl -s -o /dev/null -w '%{http_code}' -m 2 http://127.0.0.1:8787/api/intercept/pending || true)
+  if [ "$pend" = "401" ]; then
+    s="$s · approvals in the UI"
+  elif [ "$pend" = "200" ]; then
+    s="$s · approvals readable"
+  fi
+fi
+echo "$s"
+if [ "$bad" = 1 ]; then
+  exit 1
+fi
+exit 0

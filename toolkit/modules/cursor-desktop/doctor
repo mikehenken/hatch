@@ -1,0 +1,1 @@
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- test -x /usr/share/cursor/bin/cursor && echo "Cursor binary present" || { echo "Cursor not installed in guest"; exit 1; }

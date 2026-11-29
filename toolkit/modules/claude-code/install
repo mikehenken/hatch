@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v claude" >/dev/null && echo present || { echo "install: curl -fsSL https://claude.ai/install.sh | bash (guest)"; exit 1; }

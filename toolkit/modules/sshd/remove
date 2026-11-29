@@ -1,0 +1,1 @@
+echo "kit stops tracking sshd; openssh stays installed (the tx bridge needs it)"

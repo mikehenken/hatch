@@ -1,0 +1,2 @@
+#!/bin/bash
+echo "kit stops tracking Codex CLI; nothing is deleted"

@@ -1,0 +1,28 @@
+#!/bin/bash
+# kit open actions for T3 Code. Never prints a pairing token: the app link goes out only on a
+# KIT_OPEN_URL= line, which the daemon strips from logs and visible output (see splitOpenURL).
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+up() { [ "$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://127.0.0.1:4787/)" = 200 ]; }
+case "${1:-pair}" in
+  pair)
+    up || bash "$KIT_MODULE_DIR/start" >/dev/null 2>&1 || { echo "T3 server did not start"; exit 1; }
+    out=$($G bash -lc "t3 pair --ttl 5m --label 'Kit: this phone'" 2>&1)
+    # The mobile app has no t3code://pair route (desktop only); it takes the pairing URL in Add environment.
+    url=$(printf '%s\n' "$out" | sed -n 's/^Pairing URL: //p' | head -1)
+    unset out
+    [ -n "$url" ] || { echo "t3 pair did not return a pairing URL"; exit 1; }
+    echo "Pairing link copied (hidden, single use, 5 minutes). In T3: Add environment, paste."
+    echo "KIT_COPY=$url"
+    echo "KIT_OPEN_APP=com.t3tools.t3code" ;;
+  projects)
+    up || bash "$KIT_MODULE_DIR/start" >/dev/null 2>&1
+    $G bash -lc '
+      added=0; skipped=0
+      for d in /home/termux/fold7 /home/termux/code/*/ /root/projects/*/; do
+        d=${d%/}; [ -d "$d/.git" ] || continue
+        if t3 project add "$d" --title "$(basename "$d")" >/dev/null 2>&1; then added=$((added+1)); else skipped=$((skipped+1)); fi
+      done
+      t3 project remove b1b01182-ebeb-4cce-9ae4-546868c4810e >/dev/null 2>&1 && echo "removed the trial project t3-scratch"
+      echo "T3 projects: $added added, $skipped already there or skipped"' ;;
+  *) echo "unknown T3 action $1"; exit 1 ;;
+esac

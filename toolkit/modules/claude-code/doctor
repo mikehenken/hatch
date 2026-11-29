@@ -1,0 +1,4 @@
+#!/bin/bash
+v=$(proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "timeout 20 claude --version 2>&1 | head -1") || { echo "claude not answering"; exit 1; }
+                 h=$(proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "grep -c fold7-notify /root/.claude/settings.json 2>/dev/null")
+                 echo "$v · notification hooks: ${h:-0}"

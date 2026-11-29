@@ -1,0 +1,2 @@
+#!/bin/bash
+echo "kit stops tracking VS Code (code-server); nothing is deleted"

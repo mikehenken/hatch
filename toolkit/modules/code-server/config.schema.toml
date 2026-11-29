@@ -1,0 +1,4 @@
+["service.workspace"]
+type = "path"
+help = "Folder VS Code opens."
+restart = true

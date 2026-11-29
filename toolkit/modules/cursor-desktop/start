@@ -1,0 +1,5 @@
+pgrep -f "[/]usr/share/cursor/cursor" >/dev/null && { echo "already running"; exit 0; }
+pgrep -f "[c]om.termux.x11" >/dev/null || { nohup termux-x11 :0 -ac >/dev/null 2>&1 & sleep 2; }
+am start -n com.termux.x11/.MainActivity >/dev/null 2>&1
+nohup proot-distro login ubuntu --shared-tmp --bind /sdcard:/root/sdcard --bind /data/data/com.termux/files/home:/home/termux -- env FOLD7_CURSOR_MODE=new /usr/local/bin/start-cursor >/dev/null 2>&1 &
+echo "starting; switch to Termux:X11"

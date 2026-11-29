@@ -1,0 +1,3 @@
+curl -s -o /dev/null -m 3 http://127.0.0.1:8188/ && { echo "already running"; exit 0; }
+nohup proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc 'cd /home/termux/ComfyUI && exec ./run.sh --force-fp16' >/data/data/com.termux/files/home/tmp/comfyui.log 2>&1 &
+echo "starting (about 50 s on CPU); log ~/tmp/comfyui.log"

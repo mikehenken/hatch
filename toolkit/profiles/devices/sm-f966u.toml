@@ -1,0 +1,29 @@
+# Galaxy Z Fold 7 (US), from `kit probe` on this phone plus published display geometry.
+# Visible RAM is what Linux reports (about 10.8 of a 12 GB SKU), not the marketing number.
+id = "sm-f966u"
+name = "Galaxy Z Fold 7"
+sku_ram_gb = 12
+
+[expect]
+model = "SM-F966U"
+sdk = "37"
+soc = "SM8750"
+gpu_vendor = "adreno"
+ram_min = 10
+ram_max = 12
+
+[display]
+cover_px_w = 1080
+cover_px_h = 2520
+cover_width_dp = 409
+inner_px_w = 1968
+inner_px_h = 2184
+inner_short_dp = 855
+two_pane_dp = 600
+
+notes = [
+  "Cover is about 409 dp wide, so Hatch stays one column. The inner screen is about 855 dp on the short side, so Hatch uses two panes.",
+  "Add Termux to Never sleeping apps, and set its battery use to Unrestricted.",
+  "Auto Blocker blocks sideload and USB debugging until you turn it off.",
+  "Developer options: turn on Disable child process restrictions, or proot children die with signal 9.",
+]

@@ -1,0 +1,1 @@
+test -x ~/media-tools/cf-image.sh || test -f ~/media-tools/cf-image.sh && echo "script present" || { echo "missing ~/media-tools/cf-image.sh"; exit 1; }

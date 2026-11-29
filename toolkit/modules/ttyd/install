@@ -1,0 +1,2 @@
+#!/bin/bash
+command -v ttyd >/dev/null || pkg install -y ttyd; ttyd --version | head -1

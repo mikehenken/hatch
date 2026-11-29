@@ -1,0 +1,33 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "cursor-worker"
+name = "Cursor hosted agent"
+version = "1.0.0"
+category = "agent"
+side = "guest"
+summary = "This phone as a Cursor My Machines worker. Cloud Agents run their shell and file tools here. Loopback health on 127.0.0.1:8771."
+
+[provides]
+"agent.cursor.worker" = { version = 1, endpoint = "http://127.0.0.1:8771/healthz" }
+
+[consumes]
+"secrets.broker" = { version = 1, optional = true }
+
+[config]
+inherits = ["logging", "security"]
+
+[[services]]
+name = "worker"
+match = "index.js worker"
+port = 8771
+autostart = false
+
+[risk]
+network = "internet"
+downloads = []
+privileges = ["Cloud Agent tool calls run as the guest user on this phone"]
+
+[[open]]
+label = "Worker log"
+kind = "termux"
+target = "tail -n 80 -f ~/.fold7-cursor-worker.log"

@@ -1,0 +1,2 @@
+command -v sshd >/dev/null || pkg install -y openssh
+echo "openssh $(ssh -V 2>&1 | cut -d, -f1)"

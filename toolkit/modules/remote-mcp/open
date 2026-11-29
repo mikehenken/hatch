@@ -1,0 +1,19 @@
+#!/bin/bash
+# Never prints secrets: they leave only on a KIT_COPY= line, which the daemon strips from output and logs.
+. "$(dirname "$0")/common.sh"
+host=$(remote_host)
+[ -n "$host" ] || { echo "set remote.hostname in ~/.config/kit/features/remote-mcp.toml first"; exit 1; }
+case "${1:-connector}" in
+  connector)
+    tok=$(cat "$HOME/.config/kit/remote-token" 2>/dev/null) || { echo "no remote token yet: start the mcp-remote service once"; exit 1; }
+    cf=$($G bash -lc 'fold7-secrets exec MUSE_ACCESS_CLIENT_ID MUSE_ACCESS_CLIENT_SECRET -- sh -c "printf \"%s|%s\" \"\$MUSE_ACCESS_CLIENT_ID\" \"\$MUSE_ACCESS_CLIENT_SECRET\""' 2>/dev/null)
+    case "$cf" in *"|"?*) ;; *) echo "Access client id/secret are not in the vault yet (Hatch > Secrets, or fold7-secrets set). See runbooks/kit.md Remote MCP."; exit 1 ;; esac
+    echo "Connector details copied (hidden, cleared in 2 minutes). Paste them only into the client's secure credential prompt."
+    echo "KIT_COPY=URL https://$host/mcp ; header CF-Access-Client-Id: ${cf%%|*} ; header CF-Access-Client-Secret: ${cf#*|} ; header Authorization: Bearer $tok"
+    echo "KIT_OPEN_APP=com.facebook.aura" ;;
+  prompt)
+    echo "Setup message copied."
+    echo "KIT_COPY=Create a custom connector named Kit Remote MCP for the MCP server at https://$host/mcp (streamable HTTP). It needs three request headers: CF-Access-Client-Id, CF-Access-Client-Secret and Authorization (Bearer). Ask me for their values through your secure credential store, never in chat. Access follows remote.security_level on my phone (read / ask with Approve / allow / run-everything)."
+    echo "KIT_OPEN_APP=com.facebook.aura" ;;
+  *) echo "unknown action $1"; exit 1 ;;
+esac

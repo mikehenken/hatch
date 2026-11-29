@@ -1,0 +1,2 @@
+#!/bin/bash
+command -v ttyd >/dev/null || { echo missing; exit 1; }; pgrep -f "[t]tyd -W" >/dev/null && echo "running on $PREFIX/var/run/ttyd.sock" || echo "installed, not running"

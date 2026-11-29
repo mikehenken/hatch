@@ -1,0 +1,3 @@
+#!/bin/bash
+c=$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://127.0.0.1:4096/)
+                 case "$c" in 200|401) echo "server answering on 4096 (login required)";; *) echo "installed, server not running";; esac

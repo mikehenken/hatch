@@ -1,0 +1,23 @@
+#!/bin/bash
+# Runs inside the Ubuntu guest. Restarts the My Machines worker after Cursor releases it.
+set -u
+export PATH="$HOME/.local/bin:$PATH"
+name=${1:-fold7}
+addr=${2:-127.0.0.1:8771}
+idle=${3:-0}
+live=$(printf '%s' "${4:-0}" | tr '[:upper:]' '[:lower:]')
+shift 4 || true
+args=(--name "$name" --management-addr "$addr" --idle-release-timeout "$idle")
+case "$live" in
+  1|true|yes) args+=(--connect-workspace) ;;
+esac
+for d in "$@"; do
+  [ -d "$d" ] || continue
+  args+=(--worker-dir "$d")
+done
+echo "cursor worker: name=$name addr=$addr live=$live dirs=${*:-none}"
+while true; do
+  agent worker "${args[@]}" start
+  echo "cursor worker exited $? at $(date -Is); restarting in 5s"
+  sleep 5
+done

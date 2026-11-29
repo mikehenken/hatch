@@ -1,0 +1,1 @@
+sv down kitd 2>/dev/null; touch "$PREFIX/var/service/kitd/down"; echo "kitd disabled"

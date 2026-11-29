@@ -1,0 +1,3 @@
+#!/bin/bash
+l=$(timeout 40 proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "fold7-backup list 2>/dev/null | tail -1")
+                 [ -n "$l" ] && echo "latest: $l" || { echo "could not list backups (network or vault)"; exit 1; }

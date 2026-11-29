@@ -1,0 +1,31 @@
+# Kit built-in defaults (layer 1). Replaced on every update: do not edit.
+# Override any of these in ~/.config/kit/kit.toml.
+
+[logging]
+profile = "normal"          # quiet, normal, debug
+retention_days = 14
+
+[security]
+profile = "balanced"        # strict, balanced, open
+bind = "127.0.0.1"
+locked = ["security.bind"]  # features, drop-ins and agents cannot change these
+remote_mcp = false          # remote MCP kill switch; cloud clients refused while off
+artex = false               # on-phone ARTEX kill switch; off stops the process
+cursor_worker = false       # Cursor My Machines worker; off stops Cloud Agents from running on this phone
+
+[remote]
+security_level = "ask"      # read | ask | allow | run-everything (remote MCP only)
+
+[agents]
+default_tier = "ask"        # read, ask, allow
+
+[resources]
+ram_budget_gb = 6
+autostart = false           # heavy services stay off until used
+
+[network]
+allow_lan = false
+
+[ui]
+theme = "dark"
+onboarded = false

@@ -1,0 +1,2 @@
+#!/bin/bash
+grep -q fold7-rc ~/.termux/boot/00-fold7.sh && echo "starts at boot (~/.termux/boot/00-fold7.sh)" || echo "not in the boot script"

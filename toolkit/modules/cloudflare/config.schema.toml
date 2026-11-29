@@ -1,0 +1,11 @@
+["cloudflare.account_id"]
+type = "text"
+help = "Cloudflare account id."
+
+["cloudflare.zone"]
+type = "text"
+help = "DNS zone, for example example.com."
+
+["cloudflare.team_name"]
+type = "text"
+help = "Zero Trust team name."

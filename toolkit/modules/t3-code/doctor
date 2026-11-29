@@ -1,0 +1,5 @@
+#!/bin/bash
+v=$(proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "t3 --version 2>/dev/null") || { echo "t3 not installed: kit install t3-code"; exit 1; }
+            c=$(curl -s -o /dev/null -m 3 -w '%{http_code}' http://127.0.0.1:4787/)
+            [ "$c" = 200 ] && echo "$v · serving on 127.0.0.1:4787" || echo "$v · installed, not running (on demand: kit start t3-code)"
+            [ -n "$KIT_CAP_AGENT_OPENCODE_SERVER" ] && echo "OpenCode server for T3's Server URL: $KIT_CAP_AGENT_OPENCODE_SERVER (spec P2 step 5)"

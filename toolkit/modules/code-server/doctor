@@ -1,0 +1,2 @@
+#!/bin/bash
+curl -fs -o /dev/null -m 3 http://127.0.0.1:8080/healthz && echo "answering on 8080" || echo "installed, not running"

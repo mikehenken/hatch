@@ -1,0 +1,20 @@
+# Supervise `kit serve` with termux-services (runit) and start it at boot.
+set -e
+command -v sv >/dev/null || pkg install -y termux-services
+KIT_BIN="$(readlink -f "$KIT_MODULE_DIR/../../kit")"
+ln -sf "$KIT_BIN" "$PREFIX/bin/kit"
+SV="$PREFIX/var/service/kitd"
+mkdir -p "$SV/log"
+cat > "$SV/run" <<RUN
+#!/data/data/com.termux/files/usr/bin/sh
+exec 2>&1
+exec $PREFIX/bin/kit serve
+RUN
+cat > "$SV/log/run" <<'RUN'
+#!/data/data/com.termux/files/usr/bin/sh
+mkdir -p "$PREFIX/var/log/sv/kitd"
+exec svlogd -tt "$PREFIX/var/log/sv/kitd"
+RUN
+chmod +x "$SV/run" "$SV/log/run"
+rm -f "$SV/down"
+echo "kitd service installed at $SV (logs: \$PREFIX/var/log/sv/kitd/current)"

@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "stopping and untracking T3. To delete it entirely (spec section 12): t3 uninstall && rm -rf /root/.t3"
+            tmux kill-session -t t3 2>/dev/null; true

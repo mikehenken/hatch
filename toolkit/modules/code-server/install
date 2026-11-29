@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v code-server" >/dev/null && echo present || { echo "install via setup/fold-ubuntu-dev.sh"; exit 1; }

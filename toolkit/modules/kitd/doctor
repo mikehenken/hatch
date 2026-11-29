@@ -1,0 +1,2 @@
+T=$(cat ~/.config/kit/token 2>/dev/null) || { echo "no token"; exit 1; }
+curl -sf -m 3 -H "Authorization: Bearer $T" 127.0.0.1:8765/v1/health >/dev/null && echo "API answers on 8765" || { echo "API not answering: kit start kitd"; exit 1; }

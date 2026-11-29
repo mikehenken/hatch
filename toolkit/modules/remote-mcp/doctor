@@ -1,0 +1,13 @@
+#!/bin/bash
+. "$(dirname "$0")/common.sh"
+host=$(remote_host)
+s="switch $(enabled && echo on || echo off)"
+[ -n "$host" ] || s="$s · hostname unset (set remote.hostname; needs Cloudflare Tunnel + Access)"
+curl -s -m 3 http://127.0.0.1:8766/healthz | grep -q ok && s="$s · endpoint up" || s="$s · endpoint down"
+curl -s -m 3 http://127.0.0.1:8767/ready | grep -q '"readyConnections":[1-9]' && s="$s · tunnel connected" || s="$s · tunnel down"
+curl -s -m 3 http://127.0.0.1:8767/ready | grep -q '"readyConnections":[1-9]' || { echo "$s"; exit 0; }
+if [ -z "$host" ]; then echo "$s"; exit 1; fi
+code=$(curl -s -o /dev/null -m 8 -w '%{http_code}' -X POST "https://$host/mcp")
+s="$s · public URL without Access token: HTTP $code"
+echo "$s"
+case "$code" in 401|403|302) exit 0 ;; *) [ "$code" = 000 ] && exit 0; echo "WARNING: expected Access to refuse"; exit 1 ;; esac

@@ -1,0 +1,2 @@
+#!/bin/bash
+test -d ~/fold7/.git && echo "hub at ~/fold7" || { echo "hub missing"; exit 1; }

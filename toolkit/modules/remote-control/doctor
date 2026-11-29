@@ -1,0 +1,2 @@
+#!/bin/bash
+pgrep -f "[c]laude remote-control" >/dev/null && echo "running (tmux rc); open the Claude app > Code > fold7" || { echo "not running: kit start remote-control"; exit 1; }

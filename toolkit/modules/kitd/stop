@@ -1,0 +1,2 @@
+export SVDIR=$PREFIX/var/service
+sv down kitd 2>/dev/null || pkill -f "[k]it serve"; echo stopped

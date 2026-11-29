@@ -1,0 +1,2 @@
+#!/bin/bash
+tmux kill-session -t rc 2>/dev/null; pkill -f "[c]laude remote-control"; echo "stopped (the Claude app will show fold7 offline)"

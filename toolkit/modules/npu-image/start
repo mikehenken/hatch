@@ -1,0 +1,2 @@
+#!/bin/bash
+am start -n com.sdxlnpu.app/.MainActivity >/dev/null 2>&1 || monkey -p com.sdxlnpu.app 1 >/dev/null 2>&1; echo "opened the SDXL-NPU app"

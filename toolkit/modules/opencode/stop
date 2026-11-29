@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- /usr/local/bin/fold7-opencode stop >/dev/null 2>&1; tmux kill-session -t opencode 2>/dev/null; echo stopped

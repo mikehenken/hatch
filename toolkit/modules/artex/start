@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+. "$(dirname "$0")/common.sh"
+mod=$(cd "$(dirname "$0")" && pwd)
+if ! enabled; then
+  tmux kill-session -t artex 2>/dev/null || true
+  echo "refusing to start: security.artex is off (Hatch → Security, or kit config set security.artex true)"
+  exit 1
+fi
+[ -x "$DIR/artex" ] || { echo "not installed (kit install artex)"; exit 1; }
+scope=$(awk -F'=' '/^[[:space:]]*scope_hosts[[:space:]]*=/ {print $2}' "$CFG/features/artex.toml" 2>/dev/null || true)
+case "$scope" in
+  ""|*"[]"*) echo "note: artex.scope_hosts is empty. The UI may load. Task create stays refused until an authorized host is listed." ;;
+  *) echo "scope: $scope" ;;
+esac
+bash "$mod/termux-postgres.sh"
+seed_on=$(awk -F'=' '/^[[:space:]]*penetration_testing[[:space:]]*=/{gsub(/[[:space:]]/,"",$2);print $2;exit}' "$CFG/features/artex.toml" 2>/dev/null || true)
+seed_artex() {
+  [ "${seed_on:-true}" = "false" ] && return 0
+  local script="/home/termux${mod#$HOME}/seed-pentest.py"
+  $G bash -lc "fold7-secrets exec --redact ARTEX_ADMIN_PASSWORD -- python3 $(printf '%q' "$script") --apply" || echo "seed skipped (run: kit doctor artex)"
+}
+guest_mod="/home/termux${mod#$HOME}"
+$G bash -lc "fold7-secrets exec --redact ARTEX_POSTGRES_PASSWORD -- bash $(printf '%q' "$guest_mod/apply-password.sh")"
+if curl -sf -m 2 -o /dev/null http://127.0.0.1:8787/; then
+  echo "already running: http://127.0.0.1:8787"
+  seed_artex
+  echo "KIT_OPEN_URL=http://127.0.0.1:8787"
+  exit 0
+fi
+tmux kill-session -t artex 2>/dev/null || true
+# DSN and LLM keys stay in the process environment. They are not written to config.json.
+secret_names=(ARTEX_POSTGRES_PASSWORD)
+for n in ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY; do
+  if $G bash -lc "fold7-secrets has $n"; then
+    secret_names+=("$n")
+  fi
+done
+joined="${secret_names[*]}"
+proxy=$(awk -F'=' '/^[[:space:]]*proxy_port[[:space:]]*=/ {gsub(/[[:space:]]/,"",$2); print $2; exit}' "$CFG/features/artex.toml" 2>/dev/null || true)
+proxy=${proxy:-8798}
+tmux new -d -s artex "$G bash -lc 'cd /home/termux/code/artex/v0.6.0/artex-0.6.0-linux-arm64 && fold7-secrets exec $joined -- bash $(printf '%q' "$guest_mod/guest-run.sh")'"
+for i in $(seq 1 40); do
+  curl -sf -m 2 -o /dev/null http://127.0.0.1:8787/ && { seed_artex; echo "ARTEX on http://127.0.0.1:8787 (proxy 127.0.0.1:${proxy:-8798}). Approvals are inside this UI."; echo "KIT_OPEN_URL=http://127.0.0.1:8787"; exit 0; }
+  sleep 1
+done
+echo "ARTEX did not answer. tmux attach -t artex, or see the pane."
+exit 1

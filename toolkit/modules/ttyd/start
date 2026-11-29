@@ -1,0 +1,7 @@
+#!/bin/bash
+pgrep -f "[t]tyd -W" >/dev/null && { echo "already running"; exit 0; }
+                 mkdir -p "$PREFIX/var/run"; rm -f "$PREFIX/var/run/ttyd.sock"
+                 # A Unix socket in Termux's private storage: other Android apps cannot connect to it,
+                 # unlike 127.0.0.1:7681 (spec D4 keeps 7681 reserved). Publish it with a tunnel + Access.
+                 nohup ttyd -W -i "$PREFIX/var/run/ttyd.sock" tmux new -A -s main >/dev/null 2>&1 &
+                 sleep 1; echo "started on $PREFIX/var/run/ttyd.sock"

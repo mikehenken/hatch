@@ -1,0 +1,2 @@
+command -v termux-x11 >/dev/null || { pkg install -y x11-repo && pkg install -y termux-x11-nightly; }
+echo "termux-x11 present. The Termux:X11 app (APK) must also be installed."

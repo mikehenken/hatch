@@ -1,0 +1,23 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "kitd"
+name = "Kit daemon"
+version = "0.1.0"
+category = "observability"
+side = "host"
+summary = "The local kit API on 127.0.0.1:8765 that the app, CLI and agents use"
+
+[provides]
+"kit.api" = { version = 1, endpoint = "http://127.0.0.1:8765" }
+
+[config]
+inherits = ["logging", "security"]
+
+[[services]]
+name = "kitd"
+match = "kit serve"
+port = 8765
+autostart = true
+
+[risk]
+network = "localhost"

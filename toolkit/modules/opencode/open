@@ -1,0 +1,13 @@
+#!/bin/bash
+# Open OpenCode's web UI signed in: starts the server if needed, then fold7-opencode opens a one-time link.
+bash "$KIT_MODULE_DIR/start" >/dev/null 2>&1
+case "${1:-web}" in
+  web) proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- /usr/local/bin/fold7-opencode >/dev/null 2>&1 && echo "opened OpenCode in the browser" || { echo "could not open OpenCode"; exit 1; } ;;
+  password)
+    # For T3: Settings > Providers > OpenCode > Server URL http://127.0.0.1:4096 + this password.
+    pw=$(proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- python3 -c 'import json; print(json.load(open("/root/.config/opencode/service.json"))["password"])' 2>/dev/null)
+    [ -n "$pw" ] || { echo "no password in OpenCode service.json"; exit 1; }
+    echo "OpenCode password copied (hidden, clears in 2 min). In T3: Providers > OpenCode > Server URL http://127.0.0.1:4096, paste password."
+    echo "KIT_COPY=$pw"
+    echo "KIT_OPEN_APP=com.t3tools.t3code" ;;
+esac

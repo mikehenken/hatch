@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v gemini" >/dev/null && echo "gemini present" || { echo "not installed: npm i -g @google/gemini-cli"; exit 1; }

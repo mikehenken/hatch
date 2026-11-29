@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v opencode" >/dev/null && echo present || { echo "install via setup/fold-ubuntu-ai.sh"; exit 1; }

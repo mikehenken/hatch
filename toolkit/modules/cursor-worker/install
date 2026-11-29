@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+G="proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux --"
+$G bash -lc 'command -v agent >/dev/null && agent --version' || {
+  echo "agent CLI missing in the guest. Run: curl https://cursor.com/install -fsS | bash && agent login"
+  exit 1
+}
+echo "cursor-worker ready (start it from Hatch Services, or: kit start cursor-worker)"

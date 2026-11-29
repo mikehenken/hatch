@@ -1,0 +1,20 @@
+#!/bin/bash
+# remove [--purge]. Purge drops the artex database and role and the local UI data dir.
+set -euo pipefail
+. "$(dirname "$0")/common.sh"
+bash "$(dirname "$0")/stop" >/dev/null || true
+if [ "${1:-}" != "--purge" ]; then
+  echo "stopped. The release under ~/code/artex and the Postgres database stay. kit remove artex --purge drops the database and role."
+  exit 0
+fi
+if [ -z "${PREFIX:-}" ] && [ -d /data/data/com.termux/files/usr ]; then
+  export PREFIX=/data/data/com.termux/files/usr
+  export PATH="$PREFIX/bin:$PATH"
+fi
+if pg_isready -h 127.0.0.1 -p 5432 >/dev/null 2>&1; then
+  psql -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'artex' AND pid <> pg_backend_pid();" >/dev/null || true
+  psql -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS artex;" >/dev/null
+  psql -d postgres -v ON_ERROR_STOP=1 -c "DROP ROLE IF EXISTS artex;" >/dev/null
+fi
+rm -rf "$DIR/data" "$DIR/config.json"
+echo "purged the artex database, role, and UI data. The Termux Postgres server and the ARTEX release files stay."

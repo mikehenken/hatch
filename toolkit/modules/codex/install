@@ -1,0 +1,2 @@
+#!/bin/bash
+proot-distro login ubuntu --shared-tmp --bind /data/data/com.termux/files/home:/home/termux -- bash -lc "command -v codex" >/dev/null && echo "codex present" || { echo "not installed: npm i -g @openai/codex"; exit 1; }
