@@ -21,3 +21,4 @@ toolkit/kit-linux-arm64
 .DS_Store
 *.log
 _hatch-release/
+__pycache__/
