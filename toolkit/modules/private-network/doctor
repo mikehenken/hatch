@@ -1,0 +1,4 @@
+#!/bin/bash
+# Checks the three things that must be true to reach a private CIDR through Cloudflare One:
+# the VPN is up, traffic for the CIDR goes into it, and the test host answers.
+exec python3 "$(dirname "$0")/check.py"

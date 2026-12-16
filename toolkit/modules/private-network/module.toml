@@ -1,0 +1,64 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "private-network"
+name = "Private network (Cloudflare One)"
+version = "0.1.0"
+category = "remote-access"
+side = "host"
+summary = "Reach a private LAN behind a Cloudflare Tunnel (a private CIDR route) by IP from the phone. Two ways in: the built-in WARP client (usque, a SOCKS5 proxy on 127.0.0.1:1080, no VPN app or root) or the Cloudflare One Agent VPN app."
+
+[consumes]
+"cloudflare.account" = { version = 1, optional = true }
+
+[config]
+inherits = ["logging", "cloudflare"]
+
+[[commands]]
+name = "enroll"
+kind = "kit"
+script = "enroll"
+summary = "Register this phone in the Zero Trust team with the token Hatch captured at login"
+
+[[commands]]
+name = "test"
+kind = "kit"
+script = "doctor"
+summary = "Check the VPN, the route and the test host"
+inherits = ["logging"]
+
+[[services]]
+name = "warp-socks"
+match = "usque -c"
+port = 1080
+autostart = true
+
+[risk]
+network = "internet"
+downloads = ["github.com/Diniboy1123/usque (built from source at a pinned commit)"]
+privileges = ["a WARP device in your Zero Trust team; SOCKS5 on 127.0.0.1:1080 reaches the team's private routes"]
+
+[[open]]
+label = "Enroll this phone (log in to Zero Trust)"
+kind = "script"
+target = "enroll"
+
+[[open]]
+label = "SSH to LAN host"
+kind = "termux"
+target = "hatch-lan-ssh"
+
+[[open]]
+label = "Open Cloudflare One Agent"
+kind = "app"
+target = "com.cloudflare.cloudflareoneagent"
+store = "com.cloudflare.cloudflareoneagent"
+
+[[open]]
+label = "Test the private network"
+kind = "script"
+target = "test"
+
+[[open]]
+label = "Copy enrollment team name"
+kind = "script"
+target = "team"

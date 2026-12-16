@@ -1,0 +1,19 @@
+#!/bin/bash
+# Registers this phone in the Zero Trust team. The one-time team token arrives in the vault as
+# WARP_TEAM_TOKEN (Hatch puts it there after the login page); it is removed once used.
+. "$(dirname "$0")/common.sh"
+[ -x "$USQUE" ] || { echo "usque is not built: install the module first"; exit 1; }
+tok=$($G env FOLD7_SECRETS_ALLOW_PIPE=1 fold7-secrets get --reveal WARP_TEAM_TOKEN 2>/dev/null)
+[ -n "$tok" ] || { echo "no team token yet: tap Enroll this phone and finish the login"; exit 1; }
+bash "$(dirname "$0")/stop" >/dev/null 2>&1
+mkdir -p "$(dirname "$USQUE_CFG")"
+umask 077
+# usque asks before overwriting an existing config; re-enroll fresh and keep the old one until it works.
+[ -e "$USQUE_CFG" ] && mv -f "$USQUE_CFG" "$USQUE_CFG.prev"
+out=$("$USQUE" -c "$USQUE_CFG" register -a --jwt "$tok" -n "hatch-$(getprop ro.product.model 2>/dev/null | tr ' ' '-')" </dev/null 2>&1); rc=$?
+if [ $rc -ne 0 ] && [ -e "$USQUE_CFG.prev" ]; then mv -f "$USQUE_CFG.prev" "$USQUE_CFG"; else rm -f "$USQUE_CFG.prev"; fi
+$G fold7-secrets unset WARP_TEAM_TOKEN >/dev/null 2>&1
+echo "${out//$tok/[redacted]}" | tail -3
+[ $rc -eq 0 ] || { echo "enroll failed (team tokens expire within minutes: log in again)"; bash "$(dirname "$0")/start" >/dev/null 2>&1; exit 1; }
+chmod 600 "$USQUE_CFG"
+bash "$(dirname "$0")/start"
