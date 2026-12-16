@@ -29,7 +29,10 @@ object Opener {
             s.act(a.label) { k ->
                 val h = k.openScript(module, index)
                 if (h.copy.isNotEmpty()) copySensitive(ctx, h.copy)
-                if (h.openUrl.isNotEmpty()) start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(h.openUrl)), "")
+                if (h.openUrl.startsWith("hatch://warp-enroll")) {
+                    // In-app screen (not exported): explicit intent only.
+                    start(ctx, Intent(ctx, WarpEnrollActivity::class.java).setData(Uri.parse(h.openUrl)), "")
+                } else if (h.openUrl.isNotEmpty()) start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(h.openUrl)), "")
                 if (h.openApp.isNotEmpty()) ctx.packageManager.getLaunchIntentForPackage(h.openApp)?.let { start(ctx, it, "") }
                 h.message
             }

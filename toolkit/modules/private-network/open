@@ -1,9 +1,7 @@
 #!/bin/bash
-case "${1:-test}" in
-  test) exec python3 "$(dirname "$0")/check.py" ;;
-  team)
-    # Inherited from main config, else the cloudflare module's feature file (where Hatch setup saves it).
-    team=$(python3 - <<'PY'
+. "$(dirname "$0")/common.sh"
+team() {
+  python3 - <<'PY'
 import json, os, tomllib
 v = json.loads(os.environ.get("KIT_CONFIG_JSON") or "{}").get("cloudflare.team_name") or ""
 if not v:
@@ -14,10 +12,19 @@ if not v:
         pass
 print(v)
 PY
-)
-    [ -n "$team" ] || { echo "Set cloudflare.team_name (Zero Trust > Settings shows <team>.cloudflareaccess.com) first."; exit 1; }
-    echo "Team name $team copied. In Cloudflare One Agent: Settings > Account > Login to Cloudflare Zero Trust, paste it."
-    echo "KIT_COPY=$team"
+}
+case "${1:-test}" in
+  test) exec python3 "$(dirname "$0")/check.py" ;;
+  enroll)
+    t=$(team)
+    [ -n "$t" ] || { echo "Set cloudflare.team_name first (the <team> in <team>.cloudflareaccess.com)."; exit 1; }
+    echo "Log in to $t; Hatch catches the team token and enrolls this phone."
+    echo "KIT_OPEN_URL=hatch://warp-enroll?team=$t" ;;
+  team)
+    t=$(team)
+    [ -n "$t" ] || { echo "Set cloudflare.team_name (Zero Trust > Settings shows <team>.cloudflareaccess.com) first."; exit 1; }
+    echo "Team name $t copied. In Cloudflare One Agent: Settings > Account > Login to Cloudflare Zero Trust, paste it."
+    echo "KIT_COPY=$t"
     echo "KIT_OPEN_APP=com.cloudflare.cloudflareoneagent" ;;
   *) echo "unknown action $1"; exit 1 ;;
 esac

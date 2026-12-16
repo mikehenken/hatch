@@ -1,3 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-echo "private-network removed (the Cloudflare One Agent app is left as is)"
+. "$(dirname "$0")/common.sh"
+bash "$(dirname "$0")/stop" >/dev/null 2>&1 || true
+rm -f "$USQUE"
+echo "private-network removed. The device registration stays in $USQUE_CFG; delete it there and in Zero Trust > My Team > Devices if you want it gone."

@@ -9,3 +9,7 @@ help = "An address inside that CIDR to test, for example a host such as 10.10.0.
 ["private_network.test_ports"]
 type = "text"
 help = "Comma-separated TCP ports to try on the test host. One open port proves the path."
+
+["private_network.socks_port"]
+type = "int"
+help = "Local port for the built-in WARP client's SOCKS5 proxy (bound to 127.0.0.1 only)."

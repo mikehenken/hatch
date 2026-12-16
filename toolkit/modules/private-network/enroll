@@ -1,0 +1,16 @@
+#!/bin/bash
+# Registers this phone in the Zero Trust team. The one-time team token arrives in the vault as
+# WARP_TEAM_TOKEN (Hatch puts it there after the login page); it is removed once used.
+. "$(dirname "$0")/common.sh"
+[ -x "$USQUE" ] || { echo "usque is not built: install the module first"; exit 1; }
+tok=$($G env FOLD7_SECRETS_ALLOW_PIPE=1 fold7-secrets get --reveal WARP_TEAM_TOKEN 2>/dev/null)
+[ -n "$tok" ] || { echo "no team token yet: tap Enroll this phone and finish the login"; exit 1; }
+bash "$(dirname "$0")/stop" >/dev/null 2>&1
+mkdir -p "$(dirname "$USQUE_CFG")"
+umask 077
+out=$("$USQUE" -c "$USQUE_CFG" register -a --jwt "$tok" -n "hatch-$(getprop ro.product.model 2>/dev/null | tr ' ' '-')" 2>&1); rc=$?
+$G fold7-secrets unset WARP_TEAM_TOKEN >/dev/null 2>&1
+echo "${out//$tok/[redacted]}" | tail -3
+[ $rc -eq 0 ] || { echo "enroll failed (team tokens expire within minutes: log in again)"; exit 1; }
+chmod 600 "$USQUE_CFG"
+bash "$(dirname "$0")/start"

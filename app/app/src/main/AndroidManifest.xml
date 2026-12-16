@@ -50,6 +50,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Zero Trust login for the built-in WARP client. Not exported: only Hatch's own Opener starts it,
+             so no web page can point it at another team. -->
+        <activity
+            android:name=".WarpEnrollActivity"
+            android:exported="false"
+            android:label="Enroll in Zero Trust"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
         <receiver android:name=".ApprovalReceiver" android:exported="false" />
         <service
             android:name=".KitService"

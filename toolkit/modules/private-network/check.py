@@ -43,6 +43,43 @@ except OSError as e:
 src_ip = ipaddress.ip_address(src) if src else None
 in_vpn = bool(src_ip) and any(src_ip in ipaddress.ip_network(n) for n in ("172.16.0.0/12", "100.64.0.0/10"))
 
+def socks_connect(port, dst, dport):
+    """Minimal SOCKS5 CONNECT (no auth) through the built-in WARP client."""
+    c = socket.create_connection(("127.0.0.1", port), timeout=5)
+    try:
+        c.sendall(b"\x05\x01\x00")
+        if c.recv(2) != b"\x05\x00":
+            return False
+        c.sendall(b"\x05\x01\x00\x01" + socket.inet_aton(dst) + dport.to_bytes(2, "big"))
+        r = c.recv(10)
+        return len(r) >= 2 and r[1] == 0
+    finally:
+        c.close()
+
+socks_port = int(cfg.get("private_network.socks_port") or 1080)
+socks_up = False
+try:
+    socket.create_connection(("127.0.0.1", socks_port), timeout=1).close()
+    socks_up = True
+except OSError:
+    pass
+if socks_up:
+    via = []
+    for p in ports:
+        try:
+            if socks_connect(socks_port, host, p):
+                via.append(p)
+        except OSError:
+            pass
+    print(f"built-in WARP client: up (SOCKS5 127.0.0.1:{socks_port})")
+    if via:
+        print(f"reachable via WARP client: {host} answered on port {', '.join(map(str, via))}")
+        print(f"use it: curl -x socks5h://127.0.0.1:{socks_port} http://{host}/  or  ssh -o ProxyCommand='nc -X 5 -x 127.0.0.1:{socks_port} %h %p' {host}")
+        sys.exit(0)
+    print(f"via WARP client: {host} did not answer on {', '.join(map(str, ports))}")
+else:
+    print("built-in WARP client: off (Enroll this phone, then start warp-socks)")
+
 opened = []
 for p in ports:
     c = socket.socket()
@@ -62,8 +99,11 @@ if opened:
     sys.exit(0)
 
 print(f"unreachable: {host} did not answer on {', '.join(map(str, ports))}")
-if not vpn:
-    print("fix: open Cloudflare One Agent, log in to your Zero Trust team, and turn it on")
+if socks_up:
+    print("fix: the WARP client is connected but the host did not answer. Check the tunnel is Healthy, "
+          "the route covers the host, Settings > Network > Proxy TCP is on, and a service listens on those ports")
+elif not vpn:
+    print("fix: tap Enroll this phone (built-in client), or open Cloudflare One Agent, log in to your Zero Trust team, and turn it on")
 elif not in_vpn:
     print(f"fix: the device profile's Split Tunnels sends {cidr or host} around the VPN. "
           "Remove 172.16.0.0/12 from the Exclude list, or use Include mode with your CIDR")

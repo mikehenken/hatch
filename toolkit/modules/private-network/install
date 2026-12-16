@@ -1,3 +1,17 @@
 #!/bin/bash
+# Idempotent. Builds the usque WARP client from source at a pinned commit when it is missing.
 set -euo pipefail
-echo "private-network installed. Set private_network.cidr and test_host, then install the Cloudflare One Agent app and enroll it in your Zero Trust team."
+. "$(dirname "$0")/common.sh"
+if [ ! -x "$USQUE" ]; then
+  command -v go >/dev/null || { echo "go is missing: pkg install golang"; exit 1; }
+  src=$(mktemp -d)
+  git clone -q "$USQUE_REPO" "$src/usque"
+  git -C "$src/usque" checkout -q "$USQUE_COMMIT"
+  # Termux's Go can trail the go.mod patch release by one; build with the local toolchain.
+  local_go=$(go env GOVERSION | sed 's/^go//')
+  sed -i "s/^go [0-9.]*$/go $local_go/" "$src/usque/go.mod"
+  (cd "$src/usque" && GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$USQUE" .)
+  rm -rf "$src"
+fi
+mkdir -p "$(dirname "$USQUE_CFG")" "$(dirname "$USQUE_LOG")"
+echo "private-network installed (usque $USQUE_COMMIT). Next: Enroll this phone, then start warp-socks."
