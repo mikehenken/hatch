@@ -14,4 +14,5 @@ if [ ! -x "$USQUE" ]; then
   rm -rf "$src"
 fi
 mkdir -p "$(dirname "$USQUE_CFG")" "$(dirname "$USQUE_LOG")"
+ln -sf "$(dirname "$(readlink -f "$0")")/lan-ssh" "${PREFIX:-/data/data/com.termux/files/usr}/bin/hatch-lan-ssh"
 echo "private-network installed (usque $USQUE_COMMIT). Next: Enroll this phone, then start warp-socks."

@@ -4,3 +4,4 @@ cidr = ""
 test_host = ""
 test_ports = "22,80,443"
 socks_port = 1080
+ssh_target = ""

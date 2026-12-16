@@ -30,7 +30,7 @@ inherits = ["logging"]
 name = "warp-socks"
 match = "usque -c"
 port = 1080
-autostart = false
+autostart = true
 
 [risk]
 network = "internet"
@@ -41,6 +41,11 @@ privileges = ["a WARP device in your Zero Trust team; SOCKS5 on 127.0.0.1:1080 r
 label = "Enroll this phone (log in to Zero Trust)"
 kind = "script"
 target = "enroll"
+
+[[open]]
+label = "SSH to LAN host"
+kind = "termux"
+target = "hatch-lan-ssh"
 
 [[open]]
 label = "Open Cloudflare One Agent"

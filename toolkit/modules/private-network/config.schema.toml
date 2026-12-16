@@ -13,3 +13,7 @@ help = "Comma-separated TCP ports to try on the test host. One open port proves 
 ["private_network.socks_port"]
 type = "int"
 help = "Local port for the built-in WARP client's SOCKS5 proxy (bound to 127.0.0.1 only)."
+
+["private_network.ssh_target"]
+type = "text"
+help = "user@host for SSH to LAN host, for example admin@10.10.0.5."

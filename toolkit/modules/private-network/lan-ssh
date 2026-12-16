@@ -1,0 +1,9 @@
+#!/bin/bash
+# Interactive ssh to a LAN host through the built-in WARP client. Installed as $PREFIX/bin/hatch-lan-ssh.
+dir="$(dirname "$(readlink -f "$0")")"
+val() { kit config get private-network 2>/dev/null | awk -v k="$1" '$1==k && $2=="=" {print $3}'; }
+target="${1:-$(val private_network.ssh_target)}"
+[ "$target" = "#" ] && target=""
+[ -n "$target" ] || { echo "set private_network.ssh_target (user@host) or pass it: hatch-lan-ssh user@host"; read -r; exit 1; }
+port=$(val private_network.socks_port); case "$port" in ''|*[!0-9]*) port=1080 ;; esac
+ssh -o ProxyCommand="python3 $dir/socks_nc.py $port %h %p" "$target"
