@@ -1,0 +1,3 @@
+#!/bin/bash
+set -euo pipefail
+echo "private-network installed. Set private_network.cidr and test_host, then install the Cloudflare One Agent app and enroll it in your Zero Trust team."

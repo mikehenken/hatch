@@ -1,0 +1,23 @@
+#!/bin/bash
+case "${1:-test}" in
+  test) exec python3 "$(dirname "$0")/check.py" ;;
+  team)
+    # Inherited from main config, else the cloudflare module's feature file (where Hatch setup saves it).
+    team=$(python3 - <<'PY'
+import json, os, tomllib
+v = json.loads(os.environ.get("KIT_CONFIG_JSON") or "{}").get("cloudflare.team_name") or ""
+if not v:
+    try:
+        with open(os.path.expanduser("~/.config/kit/features/cloudflare.toml"), "rb") as f:
+            v = tomllib.load(f).get("cloudflare", {}).get("team_name", "")
+    except (OSError, ValueError):
+        pass
+print(v)
+PY
+)
+    [ -n "$team" ] || { echo "Set cloudflare.team_name (Zero Trust > Settings shows <team>.cloudflareaccess.com) first."; exit 1; }
+    echo "Team name $team copied. In Cloudflare One Agent: Settings > Account > Login to Cloudflare Zero Trust, paste it."
+    echo "KIT_COPY=$team"
+    echo "KIT_OPEN_APP=com.cloudflare.cloudflareoneagent" ;;
+  *) echo "unknown action $1"; exit 1 ;;
+esac

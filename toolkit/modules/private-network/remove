@@ -1,0 +1,3 @@
+#!/bin/bash
+set -euo pipefail
+echo "private-network removed (the Cloudflare One Agent app is left as is)"

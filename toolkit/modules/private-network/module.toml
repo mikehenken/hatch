@@ -1,0 +1,42 @@
+schema = 1
+kit_api = ">=1 <2"
+id = "private-network"
+name = "Private network (Cloudflare One)"
+version = "0.1.0"
+category = "remote-access"
+side = "host"
+summary = "Reach a private LAN behind a Cloudflare Tunnel (a private CIDR route) by IP from the phone. The VPN itself is the Cloudflare One Agent app; this module checks it is on, routes the CIDR, and reaches a test host."
+
+[consumes]
+"cloudflare.account" = { version = 1, optional = true }
+
+[config]
+inherits = ["logging", "cloudflare"]
+
+[[commands]]
+name = "test"
+kind = "kit"
+script = "doctor"
+summary = "Check the VPN, the route and the test host"
+inherits = ["logging"]
+
+[risk]
+network = "internet"
+downloads = []
+privileges = ["needs the Cloudflare One Agent VPN app, enrolled by you"]
+
+[[open]]
+label = "Open Cloudflare One Agent"
+kind = "app"
+target = "com.cloudflare.cloudflareoneagent"
+store = "com.cloudflare.cloudflareoneagent"
+
+[[open]]
+label = "Test the private network"
+kind = "script"
+target = "test"
+
+[[open]]
+label = "Copy enrollment team name"
+kind = "script"
+target = "team"

@@ -1,0 +1,11 @@
+["private_network.cidr"]
+type = "text"
+help = "Private CIDR routed by your Cloudflare Tunnel, for example 172.16.42.0/24."
+
+["private_network.test_host"]
+type = "text"
+help = "An address inside that CIDR to test, for example the connector host 172.16.42.109."
+
+["private_network.test_ports"]
+type = "text"
+help = "Comma-separated TCP ports to try on the test host. One open port proves the path."

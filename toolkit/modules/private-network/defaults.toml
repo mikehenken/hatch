@@ -1,0 +1,5 @@
+# Defaults for the private-network module. Override in ~/.config/kit/features/private-network.toml.
+[private_network]
+cidr = ""
+test_host = ""
+test_ports = "22,80,443"
