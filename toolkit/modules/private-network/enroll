@@ -8,9 +8,12 @@ tok=$($G env FOLD7_SECRETS_ALLOW_PIPE=1 fold7-secrets get --reveal WARP_TEAM_TOK
 bash "$(dirname "$0")/stop" >/dev/null 2>&1
 mkdir -p "$(dirname "$USQUE_CFG")"
 umask 077
-out=$("$USQUE" -c "$USQUE_CFG" register -a --jwt "$tok" -n "hatch-$(getprop ro.product.model 2>/dev/null | tr ' ' '-')" 2>&1); rc=$?
+# usque asks before overwriting an existing config; re-enroll fresh and keep the old one until it works.
+[ -e "$USQUE_CFG" ] && mv -f "$USQUE_CFG" "$USQUE_CFG.prev"
+out=$("$USQUE" -c "$USQUE_CFG" register -a --jwt "$tok" -n "hatch-$(getprop ro.product.model 2>/dev/null | tr ' ' '-')" </dev/null 2>&1); rc=$?
+if [ $rc -ne 0 ] && [ -e "$USQUE_CFG.prev" ]; then mv -f "$USQUE_CFG.prev" "$USQUE_CFG"; else rm -f "$USQUE_CFG.prev"; fi
 $G fold7-secrets unset WARP_TEAM_TOKEN >/dev/null 2>&1
 echo "${out//$tok/[redacted]}" | tail -3
-[ $rc -eq 0 ] || { echo "enroll failed (team tokens expire within minutes: log in again)"; exit 1; }
+[ $rc -eq 0 ] || { echo "enroll failed (team tokens expire within minutes: log in again)"; bash "$(dirname "$0")/start" >/dev/null 2>&1; exit 1; }
 chmod 600 "$USQUE_CFG"
 bash "$(dirname "$0")/start"
